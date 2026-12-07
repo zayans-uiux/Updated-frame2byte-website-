@@ -47,7 +47,11 @@ export default function AnimatedPrice({
         </motion.span>
       </AnimatePresence>
       {period && (
-        <span className="text-xs sm:text-sm font-semibold opacity-70 ml-1.5 whitespace-nowrap">
+        <span
+          className={`text-xs sm:text-sm font-semibold opacity-75 whitespace-nowrap ${
+            period.startsWith('/') ? 'ml-0.5' : 'ml-1.5'
+          }`}
+        >
           {period}
         </span>
       )}

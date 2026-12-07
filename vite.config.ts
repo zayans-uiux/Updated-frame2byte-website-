@@ -20,7 +20,6 @@ export default defineConfig(({mode}) => {
       host: '0.0.0.0',
       strictPort: true,
       hmr: false,
-      ws: false,
     },
     preview: {
       port: 3000,

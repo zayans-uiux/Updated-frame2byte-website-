@@ -1,213 +1,261 @@
-import { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Home, Film, Scissors } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, PanInfo } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  MobilePageTheme,
+  detectThemeAtPoint,
+  getFallbackMobileTheme,
+} from '../utils/mobilePageTheme';
 
-type TransitionType = 'work' | 'home' | 'clipping' | null;
-
-interface NavItem {
+interface CarouselNavItem {
   id: string;
+  num: string;
   label: string;
   path: string;
-  type: TransitionType;
-  icon: React.ElementType;
 }
 
-const navItems: NavItem[] = [
-  { id: 'work', label: 'WORK', path: '/works', type: 'work', icon: Film },
-  { id: 'home', label: 'HOME', path: '/', type: 'home', icon: Home },
-  { id: 'clippit', label: 'CLIPPIT', path: '/clipping', type: 'clipping', icon: Scissors },
+const NAV_ITEMS: CarouselNavItem[] = [
+  { id: 'home', num: '01', label: 'HOME', path: '/' },
+  { id: 'work', num: '02', label: 'WORK', path: '/works' },
+  { id: 'services', num: '03', label: 'SERVICES', path: '/services' },
+  { id: 'frameai', num: '04', label: 'FRAME.AI', path: '/frameai' },
+  { id: 'contact', num: '05', label: "LET'S TALK", path: '/contact' },
 ];
+
+function getRouteIndex(pathname: string): number {
+  if (pathname === '/works' || pathname === '/portfolio') return 1;
+  if (pathname.startsWith('/services')) return 2;
+  if (pathname === '/frameai') return 3;
+  if (pathname === '/contact') return 4;
+  return 0;
+}
 
 export default function BottomNav() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [activeTransition, setActiveTransition] = useState<TransitionType>(null);
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
-  const navTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const clearTransitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const activeIndex = getRouteIndex(location.pathname);
+  const prevIndexRef = useRef<number>(activeIndex);
+  const [virtualIndex, setVirtualIndex] = useState<number>(activeIndex);
+  const [dockWidth, setDockWidth] = useState<number>(375);
+  const [theme, setTheme] = useState<MobilePageTheme>(() =>
+    getFallbackMobileTheme(location.pathname)
+  );
 
-  const handleNav = (target: string, type: TransitionType) => {
-    // Clear any pending transition timeouts for rapid clicks
-    if (navTimeoutRef.current) clearTimeout(navTimeoutRef.current);
-    if (clearTransitionTimeoutRef.current) clearTimeout(clearTransitionTimeoutRef.current);
+  useEffect(() => {
+    const prev = prevIndexRef.current;
+    if (prev !== activeIndex) {
+      const len = NAV_ITEMS.length;
+      let diff = (activeIndex - prev + len) % len;
+      if (diff > len / 2) diff -= len;
+      setVirtualIndex((v) => v + diff);
+      prevIndexRef.current = activeIndex;
+    }
+  }, [activeIndex]);
 
-    // Trigger subtle haptic feedback if available on mobile
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) setDockWidth(w);
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const detectTheme = () => {
+      rafId = null;
+      if (typeof window === 'undefined' || window.innerWidth >= 768) return;
+      const detected = detectThemeAtPoint(
+        Math.round(window.innerWidth / 2),
+        Math.max(80, window.innerHeight - 84),
+        dockRef.current,
+        location.pathname
+      );
+      setTheme(detected);
+    };
+
+    const scheduleDetect = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(detectTheme);
+    };
+
+    detectTheme();
+    const t = window.setTimeout(detectTheme, 120);
+    window.addEventListener('scroll', scheduleDetect, { passive: true });
+    window.addEventListener('resize', scheduleDetect);
+
+    return () => {
+      window.clearTimeout(t);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleDetect);
+      window.removeEventListener('resize', scheduleDetect);
+    };
+  }, [location.pathname]);
+
+  const navigateToItem = (targetIndex: number) => {
+    const len = NAV_ITEMS.length;
+    const normalized = ((targetIndex % len) + len) % len;
+    const targetItem = NAV_ITEMS[normalized];
+
     try {
-      if ('vibrate' in navigator) {
-        navigator.vibrate(8);
-      }
+      if ('vibrate' in navigator) navigator.vibrate(8);
     } catch {
       // Ignore
     }
 
-    // Set active transition state immediately
-    setActiveTransition(type);
-
-    // Perform navigation immediately
-    if (target === '/') {
+    if (targetItem.path === '/') {
       if (location.pathname !== '/') {
         navigate('/');
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    } else {
-      if (location.pathname !== target) {
-        navigate(target);
-      }
-    }
-
-    // Dismiss transition overlay rapidly for ultra responsive feel
-    clearTransitionTimeoutRef.current = setTimeout(() => {
-      setActiveTransition(null);
-    }, 320);
-  };
-
-  const getIsActive = (item: NavItem) => {
-    if (item.path === '/') {
-      return location.pathname === '/' && !location.hash;
-    }
-    return location.pathname === item.path;
-  };
-
-  const getTransitionVariants = (type: TransitionType) => {
-    switch (type) {
-      case 'work': // Left button -> Slide from Left to Right
-        return {
-          initial: { x: '-100%', y: 0, opacity: 0.95 },
-          animate: { x: '0%', y: 0, opacity: 1 },
-          exit: { x: '100%', y: 0, opacity: 0 },
-        };
-      case 'clipping': // Right button -> Coming from Right side
-        return {
-          initial: { x: '100%', y: 0, opacity: 0.95 },
-          animate: { x: '0%', y: 0, opacity: 1 },
-          exit: { x: '-100%', y: 0, opacity: 0 },
-        };
-      case 'home': // Center button -> Slide from Bottom to Top
-      default:
-        return {
-          initial: { x: 0, y: '100%', opacity: 0.95 },
-          animate: { x: 0, y: '0%', opacity: 1 },
-          exit: { x: 0, y: '-100%', opacity: 0 },
-        };
+    } else if (location.pathname !== targetItem.path) {
+      navigate(targetItem.path);
     }
   };
+
+  const handlePanEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x <= -32 || info.velocity.x <= -220) {
+      navigateToItem(activeIndex + 1);
+    } else if (info.offset.x >= 32 || info.velocity.x >= 220) {
+      navigateToItem(activeIndex - 1);
+    }
+  };
+
+  // Pure crisp Gen-Z editorial color tokens — zero glow, zero blur, zero background bubbles
+  const dockStyles =
+    theme === 'orange'
+      ? {
+          container: 'bg-[#FF3131] text-[#0B0B0B] border-t border-black/20',
+          inactiveText: 'text-[#0B0B0B]/80',
+          activeText: 'text-white',
+          barColor: 'bg-white',
+          indexColor: 'text-[#0B0B0B]/70',
+          homeBar: 'bg-[#0B0B0B]/30',
+        }
+      : theme === 'black'
+      ? {
+          container: 'bg-[#0B0B0B] text-white border-t border-white/15',
+          inactiveText: 'text-white/75',
+          activeText: 'text-[#FF3131]',
+          barColor: 'bg-[#FF3131]',
+          indexColor: 'text-white/50',
+          homeBar: 'bg-white/30',
+        }
+      : {
+          container: 'bg-white text-[#0B0B0B] border-t border-black/15',
+          inactiveText: 'text-[#0B0B0B]/75',
+          activeText: 'text-[#FF3131]',
+          barColor: 'bg-[#FF3131]',
+          indexColor: 'text-[#0B0B0B]/50',
+          homeBar: 'bg-[#0B0B0B]/25',
+        };
+
+  // Clock-like circular arc spacing pushing Left & Right comfortably to corners
+  const stepPx = Math.max(122, Math.round(dockWidth * 0.37));
+  const visibleSlots = [
+    virtualIndex - 2,
+    virtualIndex - 1,
+    virtualIndex,
+    virtualIndex + 1,
+    virtualIndex + 2,
+  ];
 
   return (
-    <>
-      {/* Directional Section Color Identity Transition Overlay */}
-      <AnimatePresence>
-        {activeTransition && (
-          <motion.div
-            key={activeTransition}
-            initial={getTransitionVariants(activeTransition).initial}
-            animate={getTransitionVariants(activeTransition).animate}
-            exit={getTransitionVariants(activeTransition).exit}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className={`fixed inset-x-0 top-[56px] sm:top-[60px] bottom-0 z-[40] pointer-events-none flex flex-col items-center justify-center p-6 text-center backdrop-blur-xl shadow-2xl ${
-              activeTransition === 'home'
-                ? 'bg-[#FF3B2F] text-white'
-                : activeTransition === 'work'
-                ? 'bg-white text-black'
-                : activeTransition === 'clipping'
-                ? 'bg-white text-black'
-                : 'bg-[#0B0B0B] text-white border-t border-[#FF3B2F]/30'
-            }`}
-          >
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.08, duration: 0.2 }}
-              className="flex flex-col items-center gap-2 mb-12"
-            >
-              {activeTransition === 'clipping' && (
-                <div className="w-12 h-12 rounded-2xl bg-black text-[#FF3B2F] flex items-center justify-center mb-1 shadow-[3px_3px_0px_#FF3B2F]">
-                  <Scissors size={22} className="stroke-[2.5]" />
-                </div>
-              )}
-              <div className={`font-display font-black text-xl sm:text-2xl uppercase tracking-widest ${
-                activeTransition === 'work' || activeTransition === 'clipping' ? 'text-black' : 'text-white'
-              }`}>
-                {activeTransition === 'home' && 'FRAME2BYTE • HOME'}
-                {activeTransition === 'work' && 'OUR CREATIVE PORTFOLIO'}
-                {activeTransition === 'clipping' && 'FRAME2BYTE • CLIPPING & REPURPOSING'}
-              </div>
-              <div className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${
-                activeTransition === 'work' || activeTransition === 'clipping'
-                  ? 'bg-black/10 text-black/80'
-                  : 'bg-white/10 text-white/80'
-              }`}>
-                {activeTransition === 'home' && 'LOADING HOME EXPERIENCE'}
-                {activeTransition === 'work' && 'LOADING SHOWCASE REELS'}
-                {activeTransition === 'clipping' && 'LOADING CLIPPING STUDIO'}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ================= BOTTOM CENTER FLOATING DYNAMIC ISLAND (MOBILE UI) ================= */}
+    <nav
+      ref={dockRef}
+      aria-label="Mobile navigation carousel"
+      className={`md:hidden fixed bottom-0 inset-x-0 z-[60] select-none transition-colors duration-300 ${dockStyles.container}`}
+    >
       <motion.div
-        initial={{ y: 50, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 350, damping: 28, delay: 0.1 }}
-        className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] md:hidden flex items-center select-none max-w-[92vw]"
+        ref={trackRef}
+        onPanEnd={handlePanEnd}
+        className="relative w-full h-[54px] overflow-x-clip flex items-center justify-center touch-pan-y"
       >
-        <div className="relative bg-[#0B0B0B]/95 border-2 border-[#FF3B2F]/40 shadow-[0_15px_40px_rgba(0,0,0,0.85),0_0_20px_rgba(255,59,47,0.25)] backdrop-blur-2xl p-1.5 rounded-full flex items-center gap-1.5">
-          {navItems.map((item) => {
-            const isActive = getIsActive(item);
-            const Icon = item.icon;
+        {visibleSlots.map((slot) => {
+          const offset = slot - virtualIndex; // -2, -1, 0, +1, +2
+          const len = NAV_ITEMS.length;
+          const itemIdx = ((slot % len) + len) % len;
+          const item = NAV_ITEMS[itemIdx];
+          const isCenter = offset === 0;
+          const isVisibleSide = offset === -1 || offset === 1;
 
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleNav(item.path, item.type)}
-                className={`relative z-10 flex items-center justify-center gap-2 h-11 px-4 rounded-full transition-all duration-300 active:scale-95 ${
-                  isActive ? 'text-white' : 'text-white/60 hover:text-white'
-                }`}
-                aria-label={item.label}
-              >
-                {/* Active Waterdrop / Liquid Bubble Expandable Pill */}
-                {isActive && (
-                  <motion.div
-                    layoutId="dynamicIslandActivePill"
-                    transition={{
-                      type: 'spring',
-                      stiffness: 600,
-                      damping: 35,
-                      mass: 0.5,
-                    }}
-                    className="absolute inset-0 bg-gradient-to-r from-[#FF5547] to-[#FF3B2F] rounded-full shadow-[0_0_20px_rgba(255,59,47,0.85)] border border-white/30 z-0"
+          return (
+            <motion.button
+              key={slot}
+              type="button"
+              onClick={() => navigateToItem(itemIdx)}
+              whileTap={{ scale: 0.92 }}
+              initial={false}
+              animate={{
+                x: offset * stepPx,
+                y: isCenter ? -4 : Math.abs(offset) * 9,
+                rotate: offset * 10,
+                scale: isCenter ? 1.06 : 0.92,
+                opacity: isCenter ? 1 : isVisibleSide ? 0.8 : 0,
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 390,
+                damping: 32,
+                mass: 0.72,
+              }}
+              style={{
+                pointerEvents: Math.abs(offset) <= 1 ? 'auto' : 'none',
+                zIndex: isCenter ? 20 : 10,
+              }}
+              aria-current={isCenter ? 'page' : undefined}
+              className="absolute top-1/2 -translate-y-1/2 flex flex-col items-center justify-center cursor-pointer focus:outline-none bg-transparent"
+            >
+              {isCenter ? (
+                <div className="flex flex-col items-center">
+                  <div className="flex items-center gap-1 leading-none mb-0.5">
+                    <span className={`text-[8.5px] font-mono font-black tracking-widest ${dockStyles.indexColor}`}>
+                      {item.num}
+                    </span>
+                    <span className={`w-1 h-1 rounded-full ${dockStyles.barColor}`} />
+                  </div>
+                  <span
+                    className={`font-display font-black uppercase tracking-[0.06em] text-[15px] leading-none whitespace-nowrap transition-colors duration-200 ${dockStyles.activeText}`}
                   >
-                    {/* Inner liquid waterdrop specular highlight */}
-                    <div className="absolute top-1.5 left-3 w-4 h-1.5 bg-white/40 rounded-full blur-[0.5px]" />
-                  </motion.div>
-                )}
-
-                <Icon size={19} className={`relative z-10 ${isActive ? 'stroke-[2.5]' : 'stroke-[2]'}`} />
-
-                {/* Smooth label text expansion for active item */}
-                <AnimatePresence initial={false}>
-                  {isActive && (
-                    <motion.span
-                      initial={{ opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: 'auto' }}
-                      exit={{ opacity: 0, width: 0 }}
-                      transition={{ duration: 0.15, ease: 'easeOut' }}
-                      className="relative z-10 text-[11px] font-black uppercase tracking-wider whitespace-nowrap overflow-hidden"
-                    >
-                      {item.label}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </button>
-            );
-          })}
-        </div>
+                    {item.label}
+                  </span>
+                  <motion.span
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className={`w-full h-[3px] rounded-full mt-1 origin-center ${dockStyles.barColor}`}
+                  />
+                </div>
+              ) : (
+                <span
+                  className={`font-display font-extrabold uppercase tracking-[0.05em] text-[10.5px] whitespace-nowrap inline-flex items-center gap-0.5 transition-colors duration-200 ${dockStyles.inactiveText}`}
+                >
+                  {offset === -1 && <span className="opacity-60 font-mono text-[11px]">‹</span>}
+                  <span>{item.label}</span>
+                  {offset === 1 && <span className="opacity-60 font-mono text-[11px]">›</span>}
+                </span>
+              )}
+            </motion.button>
+          );
+        })}
       </motion.div>
-    </>
+
+      {/* Subtle spacing slightly above bottom screen edge */}
+      <div className="flex justify-center pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-0.5 pointer-events-none">
+        <div className={`w-24 h-[3px] rounded-full transition-colors duration-300 ${dockStyles.homeBar}`} />
+      </div>
+    </nav>
   );
 }
-
-

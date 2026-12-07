@@ -19,6 +19,7 @@ interface GraphicDesignShowcaseProps {
   categoryTag?: string;
   actionButton?: ReactNode;
   isWhiteBg?: boolean;
+  onOrangeBg?: boolean;
 }
 
 function SkeletonPinImage({
@@ -70,6 +71,7 @@ export default function GraphicDesignShowcase({
   categoryNumber = '02',
   categoryTag = '[PINS]',
   actionButton,
+  onOrangeBg = false,
 }: GraphicDesignShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -165,16 +167,22 @@ export default function GraphicDesignShowcase({
 
   // Reusable Scrubber Component (Horizontal, low-profile height, fitting both mobile & laptop)
   const renderScrubber = () => (
-    <div className="w-full max-w-xl select-none bg-black/[0.035] py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-xl border border-black/10 shadow-xs">
+    <div
+      className={`w-full max-w-xl select-none py-2 sm:py-2.5 px-3.5 sm:px-4 rounded-xl ${
+        onOrangeBg
+          ? 'bg-white border-2 border-black shadow-[4px_4px_0px_#0B0B0B]'
+          : 'bg-black/[0.035] border border-black/10 shadow-xs'
+      }`}
+    >
       {/* Header / Counter */}
       <div className="flex items-center justify-between w-full mb-1.5 text-[11px] sm:text-xs font-black uppercase tracking-wider text-black/75">
         <span className="flex items-center gap-1.5 text-black font-extrabold">
-          <span className="w-2 h-2 rounded-full bg-[#FF3B2F] animate-pulse shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#FF3131] animate-pulse shrink-0" />
           <span>
-            HOLD OR <span className="text-[#FF3B2F]">SLIDE</span>
+            HOLD OR <span className="text-[#FF3131]">SLIDE</span>
           </span>
         </span>
-        <span className="text-[#FF3B2F] font-mono font-black bg-white border border-black/10 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs shadow-xs">
+        <span className="text-[#FF3131] font-mono font-black bg-white border border-black/15 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs shadow-xs">
           PIN {String(activeIndex + 1).padStart(2, '0')} /{' '}
           {String(items.length).padStart(2, '0')}
         </span>
@@ -186,7 +194,7 @@ export default function GraphicDesignShowcase({
         <button
           onClick={handlePrev}
           disabled={activeIndex === 0}
-          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#FF3B2F] transition-colors shadow-xs shrink-0 active:scale-95 cursor-pointer"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#FF3131] transition-colors shadow-xs shrink-0 active:scale-95 cursor-pointer"
           aria-label="Previous Pin"
         >
           <ChevronLeft size={15} className="stroke-[3]" />
@@ -203,18 +211,18 @@ export default function GraphicDesignShowcase({
         >
           {/* Active Track Fill */}
           <div
-            className="absolute top-0 left-0 bottom-0 bg-[#FF3B2F] rounded-full pointer-events-none"
+            className="absolute top-0 left-0 bottom-0 bg-[#FF3131] rounded-full pointer-events-none"
             style={{ width: `${progressPercent}%` }}
           />
 
           {/* Circular Draggable Thumb */}
           <div
             className={`absolute top-1/2 -translate-y-1/2 -ml-3 sm:-ml-3.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-black border-2 border-white shadow-md flex items-center justify-center transition-transform duration-100 ${
-              isDragging ? 'scale-125 bg-[#FF3B2F]' : 'group-hover:scale-110'
+              isDragging ? 'scale-125 bg-[#FF3131]' : 'group-hover:scale-110'
             }`}
             style={{ left: `${progressPercent}%` }}
           >
-            <div className="w-2 h-2 rounded-full bg-[#FF3B2F] group-hover:bg-white transition-colors" />
+            <div className="w-2 h-2 rounded-full bg-[#FF3131] group-hover:bg-white transition-colors" />
           </div>
         </div>
 
@@ -222,7 +230,7 @@ export default function GraphicDesignShowcase({
         <button
           onClick={handleNext}
           disabled={activeIndex === items.length - 1}
-          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#FF3B2F] transition-colors shadow-xs shrink-0 active:scale-95 cursor-pointer"
+          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#FF3131] transition-colors shadow-xs shrink-0 active:scale-95 cursor-pointer"
           aria-label="Next Pin"
         >
           <ChevronRight size={15} className="stroke-[3]" />
@@ -240,7 +248,7 @@ export default function GraphicDesignShowcase({
               onClick={() => setActiveIndex(idx)}
               className={`cursor-pointer transition-all duration-150 px-1.5 py-0.5 rounded font-black ${
                 isActive
-                  ? 'text-[#FF3B2F] scale-110'
+                  ? 'text-[#FF3131] scale-110'
                   : 'text-black/40 hover:text-black hover:scale-105'
               }`}
               aria-label={`Jump to Pin ${idx + 1}`}
@@ -264,21 +272,29 @@ export default function GraphicDesignShowcase({
         
         {/* ================= MOBILE-ONLY TOP HEADER ================= */}
         <div className="block lg:hidden text-left mb-2">
-          <div className="flex items-center gap-2 mb-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF3B2F] shrink-0 shadow-[0_0_8px_#FF3B2F]" />
-            <span className="text-xs sm:text-sm font-mono font-black text-[#FF3B2F] uppercase tracking-wider">
+          <div className="flex items-center gap-2 mb-2">
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                onOrangeBg ? 'bg-black' : 'bg-[#FF3131] shadow-[0_0_8px_#FF3131]'
+              }`}
+            />
+            <span
+              className={`text-xs sm:text-sm font-mono font-black uppercase tracking-wider ${
+                onOrangeBg ? 'text-white' : 'text-[#FF3131]'
+              }`}
+            >
               {categoryNumber} / {categoryTag}
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-display font-black tracking-tight uppercase leading-[0.96] text-black mb-3">
+          <h2 className="text-2xl sm:text-4xl font-display font-black tracking-tight uppercase leading-[0.96] text-black mb-2.5">
             {title || (
               <>
                 GRAPHIC <br />
-                <span className="text-[#FF3B2F]">DESIGN.</span>
+                <span className={onOrangeBg ? 'text-white' : 'text-[#FF3131]'}>DESIGN.</span>
               </>
             )}
           </h2>
-          <p className="text-sm sm:text-base font-extrabold text-black/80 uppercase tracking-wide leading-relaxed">
+          <p className="text-xs sm:text-sm font-extrabold text-black/85 uppercase tracking-wide leading-relaxed">
             {subtitle || (
               <>
                 HIGH-IMPACT BRAND ARTWORK, SOCIAL CREATIVES, AND CAMPAIGN POSTERS CRAFTED FOR VIRAL ATTRACTION.
@@ -380,25 +396,33 @@ export default function GraphicDesignShowcase({
         <div className="hidden lg:flex lg:col-span-5 flex-col justify-center text-left py-2 pl-2 lg:pl-6 xl:pl-8 order-2 lg:order-2">
           
           {/* Category Chip */}
-          <div className="flex items-center gap-2 mb-2.5 sm:mb-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF3B2F] shrink-0 shadow-[0_0_8px_#FF3B2F] animate-pulse" />
-            <span className="text-xs sm:text-sm font-mono font-black text-[#FF3B2F] uppercase tracking-wider">
+          <div className="flex items-center gap-2 mb-2.5">
+            <span
+              className={`w-2.5 h-2.5 rounded-full shrink-0 animate-pulse ${
+                onOrangeBg ? 'bg-black' : 'bg-[#FF3131] shadow-[0_0_8px_#FF3131]'
+              }`}
+            />
+            <span
+              className={`text-xs sm:text-sm font-mono font-black uppercase tracking-wider ${
+                onOrangeBg ? 'text-white' : 'text-[#FF3131]'
+              }`}
+            >
               {categoryNumber} / {categoryTag}
             </span>
           </div>
 
           {/* Main Headline */}
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.6rem] xl:text-[3.1rem] font-display font-black tracking-tight uppercase leading-[0.96] text-black mb-3 sm:mb-4 max-w-md xl:max-w-xl">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.5rem] font-display font-black tracking-tight uppercase leading-[0.96] text-black mb-3 max-w-md xl:max-w-xl">
             {title || (
               <>
                 GRAPHIC <br />
-                <span className="text-[#FF3B2F]">DESIGN.</span>
+                <span className={onOrangeBg ? 'text-white' : 'text-[#FF3131]'}>DESIGN.</span>
               </>
             )}
           </h2>
 
-          {/* Subtitle / Body Text (Balanced Height & Contrast) */}
-          <p className="text-sm sm:text-base md:text-[1.05rem] font-extrabold text-black/80 uppercase tracking-wide leading-relaxed mb-4 sm:mb-5 max-w-lg">
+          {/* Subtitle / Body Text */}
+          <p className="text-xs sm:text-sm md:text-base font-extrabold text-black/85 uppercase tracking-wide leading-relaxed mb-4 max-w-lg">
             {subtitle || (
               <>
                 HIGH-IMPACT BRAND ARTWORK, SOCIAL CREATIVES, AND CAMPAIGN POSTERS CRAFTED FOR VIRAL ATTRACTION.
@@ -438,9 +462,9 @@ function PinCard({ item, isCenter, onOpenModal }: PinCardProps) {
           onOpenModal();
         }
       }}
-      className={`relative aspect-[4/5] w-[210px] xs:w-[235px] sm:w-[265px] md:w-[295px] lg:w-[320px] xl:w-[340px] overflow-hidden bg-neutral-950 transition-all duration-300 rounded-[1.6rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border-[2px] border-black ${
+      className={`relative aspect-[4/5] w-[210px] xs:w-[235px] sm:w-[265px] md:w-[295px] lg:w-[320px] xl:w-[340px] overflow-hidden bg-neutral-950 transition-all duration-300 rounded-[1.6rem] sm:rounded-[2rem] border-[2px] border-black ${
         isCenter
-          ? 'shadow-[6px_6px_0px_#FF3B2F]'
+          ? 'shadow-[6px_6px_0px_#0B0B0B]'
           : 'shadow-[3px_3px_0px_rgba(0,0,0,0.25)]'
       }`}
     >
@@ -467,7 +491,7 @@ function PinCard({ item, isCenter, onOpenModal }: PinCardProps) {
               e.stopPropagation();
               onOpenModal();
             }}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/80 hover:bg-[#FF3B2F] text-white flex items-center justify-center transition-colors border border-white/20 shadow-xs pointer-events-auto cursor-pointer"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/80 hover:bg-[#FF3131] text-white flex items-center justify-center transition-colors border border-white/20 shadow-xs pointer-events-auto cursor-pointer"
             title="Expand Artwork"
             aria-label="Expand"
           >
@@ -486,9 +510,9 @@ function PinCard({ item, isCenter, onOpenModal }: PinCardProps) {
 
         {/* "tap to expand" short line badge */}
         {isCenter && (
-          <span className="px-3 py-1.5 bg-white/95 text-black hover:bg-[#FF3B2F] hover:text-white font-mono font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-full shadow-sm transition-colors flex items-center gap-1 cursor-pointer">
+          <span className="px-3 py-1.5 bg-white/95 text-black hover:bg-[#FF3131] hover:text-white font-mono font-bold text-[10px] sm:text-xs uppercase tracking-wider rounded-full shadow-sm transition-colors flex items-center gap-1 cursor-pointer">
             <span>tap to expand</span>
-            <span className="text-[#FF3B2F] hover:text-white font-black">↗</span>
+            <span className="text-[#FF3131] hover:text-white font-black">↗</span>
           </span>
         )}
       </div>

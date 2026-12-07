@@ -1,132 +1,182 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
-import HeroVisual from './HeroVisual';
+import { ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import MobileHero from './MobileHero';
 
 export default function Hero() {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth < 768;
-    }
-    return false;
-  });
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+  const handleStartProject = () => {
+    navigate('/services');
+  };
 
   return (
     <>
-      {/* ================= MOBILE LAYOUT (<md) ================= */}
-      {/* Bespoke single-screen ~100vh Mobile Hero App Layout */}
+      {/* MOBILE LAYOUT (<md) — strictly preserved separately */}
       <div className="md:hidden">
         <MobileHero />
       </div>
 
-      {/* ================= DESKTOP LAYOUT (md+) ================= */}
-      {/* Desktop Hero Section - Left Column + Right Visual Collage */}
-      <section className="hidden md:block relative pt-16 sm:pt-18 md:pt-20 lg:pt-20 pb-8 sm:pb-12 lg:pb-14 bg-[#FF3B2F] text-white overflow-hidden border-b-2 border-black">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-12 gap-6 lg:gap-8 items-center min-h-[calc(100vh-5.5rem)] max-h-[880px]">
-            
-            {/* Left Column (Desktop) */}
+      {/* DESKTOP & LAPTOP LAYOUT (md+) — Exact primary Frame2Byte #FF3131 orange */}
+      <section className="hidden md:flex flex-col justify-between relative pt-[58px] lg:pt-[62px] bg-[#FF3131] text-white overflow-x-hidden min-h-[100vh] select-none">
+        {/* Main Brand Orange Poster Canvas */}
+        <div className="relative flex-1 w-full flex flex-col justify-between px-6 lg:px-10 pt-5 lg:pt-7 pb-2 lg:pb-4 overflow-hidden">
+          {/* Subtle Print Grain Overlay */}
+          <div
+            className="absolute inset-0 opacity-[0.07] pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(0,0,0,0.8) 0.75px, transparent 0.75px)',
+              backgroundSize: '14px 14px',
+            }}
+          />
+
+          {/* Subtle Ghosted Background Watermark */}
+          <div
+            aria-hidden="true"
+            className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none font-impact uppercase leading-[0.8] tracking-[-0.03em] text-black/[0.08] whitespace-nowrap -rotate-3"
+            style={{ fontSize: 'clamp(7rem, 22vw, 21rem)' }}
+          >
+            FRAME2BYTE
+          </div>
+
+          {/* Top Row: Left Studio Credits & Right Stat Stack */}
+          <div className="relative z-10 w-full max-w-[1440px] mx-auto flex items-start justify-between gap-6">
+            {/* Top-Left Studio Mark */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="col-span-7 lg:col-span-6 text-left z-10 -mt-2 lg:-mt-4"
+              transition={{ duration: 0.4 }}
+              className="text-[11px] lg:text-xs font-mono font-bold uppercase tracking-wider text-white/90 leading-snug pt-2"
             >
-              {/* Dual Capabilities Badges */}
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 }}
-                className="inline-flex items-center gap-2 mb-3.5 lg:mb-4 flex-wrap"
-              >
-                <div className="inline-flex items-center gap-2 bg-black text-white px-3 py-1 rounded-full text-xs font-black tracking-widest uppercase shadow-md border border-white/20">
-                  <span className="w-2 h-2 rounded-full bg-[#FF5547] shadow-[0_0_8px_rgba(255,59,47,0.9)] animate-pulse" />
-                  <span>BUSINESS MARKETING</span>
-                </div>
-                <span className="text-black font-black text-sm">+</span>
-                <div className="inline-flex items-center gap-2 bg-white text-black px-3 py-1 rounded-full text-xs font-black tracking-widest uppercase shadow-md border-2 border-black">
-                  <span className="w-2 h-2 rounded-full bg-black" />
-                  <span>CREATOR CLIPPING</span>
-                </div>
-              </motion.div>
-              
-              {/* Main Headline */}
-              <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-[68px] font-display font-black leading-[0.92] tracking-tighter mb-4 lg:mb-5 text-black uppercase">
-                WE TURN CONTENT <br />
-                <span className="text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]">INTO ATTENTION.</span>
-              </h1>
-              
-              {/* Subhead Description */}
-              <p className="text-sm md:text-base lg:text-lg text-black font-extrabold max-w-lg mb-5 lg:mb-6 leading-relaxed">
-                We help brands and creators turn content into attention and growth.
-              </p>
-              
-              {/* Primary CTA */}
-              <div className="flex items-center gap-3.5 mb-6 lg:mb-8 flex-wrap xl:flex-nowrap">
-                <Link
-                  to="/portfolio"
-                  className="px-7 py-4 bg-black text-white rounded-xl font-extrabold text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-neutral-900 transition-all hover:scale-105 shadow-[4px_4px_0px_#000] border border-black cursor-pointer shrink-0"
-                >
-                  <span>SEE OUR WORK</span>
-                  <ArrowUpRight size={18} className="stroke-[3]" />
-                </Link>
-
-                <button
-                  onClick={() => {
-                    const el = document.getElementById('ai-audit') || document.getElementById('frame-ai');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                    } else {
-                      window.location.hash = '#ai-audit';
-                    }
-                  }}
-                  className="px-7 py-4 bg-white text-black rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-neutral-100 transition-all hover:scale-105 shadow-[4px_4px_0px_#000] border-2 border-black cursor-pointer shrink-0"
-                >
-                  <Sparkles size={16} className="text-black" />
-                  <span>VIEW YOUR INSTAGRAM</span>
-                  <ArrowUpRight size={18} className="stroke-[3]" />
-                </button>
-              </div>
-
-              {/* Trusted By Strip */}
-              <div className="pt-4 lg:pt-5 border-t border-black/20">
-                <p className="text-xs font-black uppercase tracking-widest text-black/80 mb-2.5">
-                  TRUSTED BY <span className="text-black font-black">30+ BRANDS & CREATORS</span>
-                </p>
-                
-                <div className="flex flex-wrap items-center gap-2 opacity-95">
-                  {['GRIND UP', 'SAKAZAWORLD', 'CONCERT PROJECTS', 'LOCAL BRANDS'].map((brand) => (
-                    <div 
-                      key={brand} 
-                      className="px-2.5 py-1 bg-[#FF3B2F] text-white rounded-lg font-display font-black text-[11px] tracking-tight border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-1.5"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
-                      <span>{brand}</span>
-                    </div>
-                  ))}
-                  <span className="text-[11px] font-black text-black ml-1">+25 MORE</span>
-                </div>
-              </div>
+              <div>FRAME2BYTE</div>
+              <div>CREATIVE STUDIO</div>
             </motion.div>
-            
-            {/* Right Column (Hero Visual Collage) */}
-            <div className="col-span-5 lg:col-span-6 relative -mt-3 lg:-mt-6">
-              <HeroVisual isMobile={false} />
+
+            {/* Top-Right Stats Stack + Tagline */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.05 }}
+              className="flex flex-col items-start max-w-[380px] lg:max-w-[420px]"
+            >
+              <div className="flex flex-col gap-2">
+                {/* Views Stat */}
+                <div className="flex items-center gap-3 lg:gap-4">
+                  <div className="flex items-baseline font-impact uppercase tracking-tight leading-none text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.18)]">
+                    <span style={{ fontSize: 'clamp(2.6rem, 4.6vw, 4.25rem)' }}>
+                      3+
+                    </span>
+                  </div>
+
+                  <div className="bg-[#0B0B0B] text-white px-3.5 py-1.5 rounded-xl border border-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
+                    <div className="text-[10px] lg:text-[11px] font-mono font-black uppercase leading-tight tracking-wider text-white">
+                      MILLION VIEWS <br />
+                      GENERATED
+                    </div>
+                  </div>
+                </div>
+
+                {/* Happy Clients Stat */}
+                <div className="flex items-center gap-3 lg:gap-4">
+                  <div className="flex items-baseline font-impact uppercase tracking-tight leading-none text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.18)]">
+                    <span style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.45rem)' }}>
+                      35+
+                    </span>
+                  </div>
+
+                  <div className="bg-[#0B0B0B] text-white px-3.5 py-1.5 rounded-xl border border-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
+                    <div className="text-[10px] lg:text-[11px] font-mono font-black uppercase leading-tight tracking-wider text-white">
+                      HAPPY <br />
+                      CLIENTS
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p className="mt-2.5 text-sm lg:text-[15px] font-semibold tracking-wide text-white/95 leading-relaxed">
+                where talent meets opportunity
+              </p>
+            </motion.div>
+          </div>
+
+          {/* Centerpiece Giant Condensed Display Title */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="relative z-10 w-full max-w-[1440px] mx-auto mt-auto pt-3 flex items-end justify-center overflow-hidden"
+          >
+            <h1
+              className="font-impact uppercase text-center leading-[0.83] tracking-[-0.015em] whitespace-nowrap w-full bg-gradient-to-br from-white via-white to-[#E8E4DF] bg-clip-text text-transparent drop-shadow-[0_12px_26px_rgba(0,0,0,0.22)]"
+              style={{
+                fontSize: 'clamp(4.4rem, 16.5vw, 15.2rem)',
+              }}
+            >
+              FRAME2BYTE
+            </h1>
+          </motion.div>
+        </div>
+
+        {/* Bottom Solid Black Bar (#000000) */}
+        <div className="relative z-20 w-full bg-[#000000] border-t border-white/10 px-6 lg:px-10 py-3.5 lg:py-4">
+          <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-4 lg:gap-8">
+            {/* Left Group: Striped Orange Parting Mark + Divider + CINEMATIC VENTURES */}
+            <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+              {/* Striped Circular Parting Mark */}
+              <svg
+                viewBox="0 0 64 64"
+                className="w-10 h-10 lg:w-13 lg:h-13 shrink-0"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="f2b-sun-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#FFB800" />
+                    <stop offset="100%" stopColor="#FF3131" />
+                  </linearGradient>
+                  <clipPath id="f2b-sun-clip">
+                    <circle cx="32" cy="32" r="30" />
+                  </clipPath>
+                </defs>
+                <g clipPath="url(#f2b-sun-clip)">
+                  <rect x="0" y="0" width="64" height="64" fill="url(#f2b-sun-grad)" />
+                  <rect x="0" y="34" width="64" height="2.5" fill="#000000" />
+                  <rect x="0" y="40" width="64" height="3" fill="#000000" />
+                  <rect x="0" y="46.5" width="64" height="3.2" fill="#000000" />
+                  <rect x="0" y="53" width="64" height="3.8" fill="#000000" />
+                </g>
+              </svg>
+
+              {/* Parting Divider Line */}
+              <div className="h-9 lg:h-11 w-[3px] rounded-full bg-[#FF3131] shrink-0" />
+
+              <h2
+                className="font-impact uppercase text-white tracking-tight leading-none whitespace-nowrap"
+                style={{ fontSize: 'clamp(1.75rem, 4.1vw, 3.85rem)' }}
+              >
+                CINEMATIC VENTURES
+              </h2>
             </div>
+
+            {/* Right Group: Primary Brand Orange START PROJECT CTA navigating to /services */}
+            <button
+              type="button"
+              onClick={handleStartProject}
+              className="group shrink-0 inline-flex items-center gap-3 lg:gap-4 bg-[#FF3131] text-white rounded-full pl-5 lg:pl-7 pr-1.5 py-1.5 border border-white/20 shadow-[0_6px_22px_rgba(255,49,49,0.35)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            >
+              <span className="font-impact uppercase tracking-wider text-base lg:text-xl leading-none">
+                START PROJECT
+              </span>
+              <span className="w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-white text-[#000000] flex items-center justify-center transition-transform duration-200 group-hover:scale-95">
+                <ArrowRight
+                  size={20}
+                  className="stroke-[2.75] group-hover:translate-x-0.5 transition-transform"
+                />
+              </span>
+            </button>
           </div>
         </div>
       </section>
     </>
   );
 }
-
-

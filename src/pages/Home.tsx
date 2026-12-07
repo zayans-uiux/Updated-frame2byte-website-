@@ -5,8 +5,7 @@ import StudioTransition from '../components/StudioTransition';
 import Services from '../components/Services';
 import Portfolio from '../components/Portfolio';
 import AIBusinessAudit from '../components/AIBusinessAudit';
-import Pricing from '../components/Pricing';
-import About from '../components/About';
+import { ClientTestimonials, AboutFounder } from '../components/About';
 import CTA from '../components/CTA';
 
 export default function Home() {
@@ -17,16 +16,23 @@ export default function Home() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}
     >
+      {/* 1. HOME / HERO — ORANGE (Mobile) */}
       <Hero />
       <SocialProof />
+      {/* 2. ONE STUDIO — WHITE */}
       <StudioTransition />
+      {/* 3. STANDALONE SERVICES — ORANGE */}
       <Services />
+      {/* 4. REELS, SHORTS & GRAPHIC DESIGN — WHITE */}
       <Portfolio />
-      <AIBusinessAudit />
-      <Pricing />
-      <About />
-      <CTA />
+      {/* 5. OUR CLIENTS SAY IT BEST — ORANGE (Moved directly before Frame.AI) */}
+      <ClientTestimonials />
+      {/* 6. FRAME.AI — WHITE */}
+      <AIBusinessAudit theme="white" />
+      {/* 7. ABOUT ME — ORANGE */}
+      <AboutFounder />
+      {/* 8. LET'S BUILD / CONTACT — WHITE */}
+      <CTA theme="white" />
     </motion.div>
   );
 }
-

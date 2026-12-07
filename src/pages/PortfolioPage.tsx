@@ -21,7 +21,15 @@ const visualDesigns = [
   { id: 5, title: 'GRAPHIC 05', category: 'E-COMMERCE DESIGN', src: '/images/grindup_post1.png' },
 ];
 
-function Modal({ isOpen, onClose, children }: { isOpen: boolean, onClose: () => void, children: React.ReactNode }) {
+function Modal({
+  isOpen,
+  onClose,
+  children,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -46,13 +54,13 @@ function Modal({ isOpen, onClose, children }: { isOpen: boolean, onClose: () => 
           <div className="w-full flex justify-between items-center mb-4 max-w-5xl mx-auto">
             <button
               onClick={onClose}
-              className="flex items-center gap-2 bg-[#FF3B2F] px-4 py-2 rounded-md text-white font-black tracking-widest text-xs uppercase shadow-lg hover:bg-[#E02D21] transition-all"
+              className="flex items-center gap-2 bg-[#FF3131] px-4 py-2 rounded-md text-white font-black tracking-widest text-xs uppercase shadow-lg hover:bg-[#D92323] transition-all cursor-pointer"
             >
               <ChevronLeft size={18} />
               <span>CLOSE PREVIEW</span>
             </button>
           </div>
-          
+
           <div className="flex-1 w-full flex items-center justify-center relative max-w-5xl mx-auto overflow-hidden">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
@@ -71,17 +79,21 @@ function Modal({ isOpen, onClose, children }: { isOpen: boolean, onClose: () => 
 }
 
 export default function PortfolioPage() {
-  const [selectedMedia, setSelectedMedia] = useState<any>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{
+    type: 'video' | 'image';
+    src: string;
+    title: string;
+  } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const openModal = (media: any) => {
+  const openModal = (media: { type: 'video' | 'image'; src: string; title: string }) => {
     setSelectedMedia(media);
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
-    setTimeout(() => setSelectedMedia(null), 300);
+    setTimeout(() => setSelectedMedia(null), 250);
   };
 
   return (
@@ -89,24 +101,23 @@ export default function PortfolioPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 min-h-screen bg-white text-black overflow-x-hidden"
+      className="pt-20 sm:pt-24 pb-20 sm:pb-14 min-h-screen bg-white text-black overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        
-        {/* ================= SECTION 1: REELS N CLIPPING ================= */}
-        <section className="mb-10 sm:mb-14 lg:mb-16">
+        {/* SECTION 1: REELS & VIDEO */}
+        <section className="mb-10 sm:mb-12">
           <ReelShowcase
             reels={reelVideos}
             onOpenModal={(video) => openModal({ ...video, type: 'video' })}
             title={
               <>
-                REELS N <br />
-                <span className="text-[#FF3B2F]">CLIPPING.</span>
+                REELS & <br />
+                <span className="text-[#FF3131]">VIDEO.</span>
               </>
             }
             subtitle={
               <>
-                AI-POWERED BRANDING, <span className="text-[#FF3B2F]">HIGH-RETENTION</span> SHORT-FORM CONTENT, AND FULL-SCALE CREATIVE DIRECTION FOR HIGH-GROWTH BRANDS.
+                AI-POWERED BRANDING, <span className="text-[#FF3131]">HIGH-RETENTION</span> SHORT-FORM CONTENT, AND CREATIVE DIRECTION FOR HIGH-GROWTH BRANDS.
               </>
             }
             categoryNumber="01"
@@ -115,20 +126,19 @@ export default function PortfolioPage() {
           />
         </section>
 
-        {/* ================= SLIM HORIZONTAL DIVIDER LINE (REFERENCE IMAGE 2) ================= */}
-        <div className="w-full my-8 sm:my-12 lg:my-14 flex items-center justify-center px-2 sm:px-6">
-          <div className="w-full h-px bg-black/15 max-w-6xl mx-auto" />
+        <div className="w-full my-8 sm:my-10 flex items-center justify-center">
+          <div className="w-full h-px bg-black/15" />
         </div>
 
-        {/* ================= SECTION 2: GRAPHIC DESIGN ================= */}
-        <section className="mb-12 sm:mb-16 lg:mb-20">
+        {/* SECTION 2: GRAPHIC DESIGN */}
+        <section className="mb-10 sm:mb-14">
           <GraphicDesignShowcase
             items={visualDesigns}
             onOpenModal={(item) => openModal({ ...item, type: 'image' })}
             title={
               <>
                 GRAPHIC <br />
-                <span className="text-[#FF3B2F]">DESIGN.</span>
+                <span className="text-[#FF3131]">DESIGN.</span>
               </>
             }
             subtitle={
@@ -142,29 +152,35 @@ export default function PortfolioPage() {
           />
         </section>
 
-        {/* Footer CTA */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+        {/* Compact Footer CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="p-8 sm:p-16 rounded-[2.5rem] bg-[#0B0B0B] text-white border-2 border-black text-center relative overflow-hidden shadow-[12px_12px_0px_#FF3B2F]"
+          className="p-6 sm:p-10 rounded-3xl bg-[#0B0B0B] text-white border-2 border-black text-center relative overflow-hidden shadow-[8px_8px_0px_#FF3131]"
         >
-          <div className="inline-block bg-[#FF3B2F] text-white px-3 py-1 rounded text-[10px] font-black uppercase tracking-widest mb-4">
-            LET'S SCALE YOUR BRAND
+          <div className="inline-block bg-[#FF3131] text-white px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-widest mb-3">
+            WORK WITH FRAME2BYTE
           </div>
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-display font-black uppercase tracking-tight mb-6 leading-tight break-words max-w-2xl mx-auto">
-            READY TO BUILD SOMETHING <span className="text-[#FF3B2F]">LEGENDARY?</span>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-black uppercase tracking-tight mb-3 leading-tight max-w-2xl mx-auto">
+            READY TO BUILD SOMETHING <span className="text-[#FF3131]">LEGENDARY?</span>
           </h2>
-          <p className="text-white/80 text-sm sm:text-base max-w-xl mx-auto mb-8 font-extrabold leading-relaxed">
-            Join forward-thinking businesses and creators scaling their organic reach with Frame2Byte's high-retention content engine.
+          <p className="text-white/75 text-xs sm:text-sm max-w-xl mx-auto mb-6 font-bold leading-relaxed">
+            Explore our studio services or run a diagnostic audit on your Instagram profile with Frame AI.
           </p>
-          <div className="flex justify-center">
-            <Link 
-              to="/frameai"
-              className="px-8 py-4 bg-[#FF3B2F] text-white rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-[#E02D21] transition-transform hover:scale-105 shadow-[4px_4px_0px_#FFF] border border-white"
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              to="/contact"
+              className="px-6 py-3 bg-[#FF3131] text-white rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-[#D92323] transition-colors shadow-[3px_3px_0px_#FFF]"
             >
-              <span>GET INSTAGRAM HEALTH AUDIT</span>
-              <ArrowUpRight size={18} className="stroke-[3]" />
+              <span>LET'S TALK</span>
+              <ArrowUpRight size={16} className="stroke-[3]" />
+            </Link>
+            <Link
+              to="/services"
+              className="px-6 py-3 bg-white text-black rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:bg-neutral-100 transition-colors"
+            >
+              <span>VIEW SERVICES</span>
             </Link>
           </div>
         </motion.div>
@@ -195,4 +211,3 @@ export default function PortfolioPage() {
     </motion.div>
   );
 }
-

@@ -1,191 +1,330 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, Eye, TrendingUp, Sparkles, ArrowRight } from 'lucide-react';
+
+interface MonsterExpression {
+  id: string;
+  faceX: number;
+  faceY: number;
+  faceRotate: number;
+  pupilX: number;
+  pupilY: number;
+  mouthType: 'happy-teeth' | 'smile-left' | 'grin-right' | 'sad' | 'happy-wide';
+}
+
+const EXPRESSIONS: MonsterExpression[] = [
+  {
+    id: 'happy-teeth',
+    faceX: 0,
+    faceY: 0,
+    faceRotate: 0,
+    pupilX: 0,
+    pupilY: 2,
+    mouthType: 'happy-teeth',
+  },
+  {
+    id: 'look-left-smile',
+    faceX: -12,
+    faceY: 1,
+    faceRotate: -2.5,
+    pupilX: -9,
+    pupilY: -1,
+    mouthType: 'smile-left',
+  },
+  {
+    id: 'look-right-grin',
+    faceX: 12,
+    faceY: -1,
+    faceRotate: 2.5,
+    pupilX: 9,
+    pupilY: -1,
+    mouthType: 'grin-right',
+  },
+  {
+    id: 'sad-pout',
+    faceX: -4,
+    faceY: 4,
+    faceRotate: -1.5,
+    pupilX: -4,
+    pupilY: 4,
+    mouthType: 'sad',
+  },
+  {
+    id: 'happy-wide',
+    faceX: 0,
+    faceY: -2,
+    faceRotate: 0,
+    pupilX: 0,
+    pupilY: 0,
+    mouthType: 'happy-wide',
+  },
+];
 
 export default function MobileHero() {
+  const [exprIndex, setExprIndex] = useState(0);
+  const [isBlinking, setIsBlinking] = useState(false);
+
+  useEffect(() => {
+    const moodTimer = window.setInterval(() => {
+      setExprIndex((prev) => (prev + 1) % EXPRESSIONS.length);
+    }, 2400);
+
+    return () => window.clearInterval(moodTimer);
+  }, []);
+
+  useEffect(() => {
+    const blinkInterval = window.setInterval(() => {
+      setIsBlinking(true);
+      window.setTimeout(() => setIsBlinking(false), 140);
+    }, 3600);
+
+    return () => window.clearInterval(blinkInterval);
+  }, []);
+
+  const current = EXPRESSIONS[exprIndex];
+
+  const handleScrollDown = () => {
+    const target = document.getElementById('social-proof');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="w-full h-[100dvh] min-h-[580px] max-h-[820px] bg-[#FF3B2F] text-white flex flex-col justify-between pt-14 xs:pt-16 pb-20 xs:pb-24 overflow-hidden relative border-b-2 border-black select-none">
-      
-      {/* Background Halftone Texture */}
-      <div className="absolute inset-0 bg-[radial-gradient(#000_1.5px,transparent_1.5px)] [background-size:16px_16px] opacity-15 pointer-events-none" />
+    <section className="w-full h-[100dvh] min-h-[590px] max-h-[920px] bg-white flex flex-col overflow-hidden relative select-none">
+      {/* Dedicated Header Breathing Zone — keeps FRAME2BYTE header & circle button completely clear */}
+      <div className="w-full h-[68px] xs:h-[74px] bg-white shrink-0" />
 
-      {/* Mobile Frame.AI Micro-Marquee CTA Banner directly below header */}
-      <div 
-        onClick={() => {
-          const el = document.getElementById('ai-audit') || document.getElementById('frame-ai');
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
-          } else {
-            window.location.hash = '#ai-audit';
-          }
-        }}
-        className="w-full overflow-hidden whitespace-nowrap py-1 mb-1 border-y border-black/15 bg-transparent cursor-pointer relative z-20 select-none shrink-0"
-      >
-        <motion.div
-          animate={{ x: ['0%', '-50%'] }}
-          transition={{ ease: 'linear', duration: 16, repeat: Infinity }}
-          className="inline-flex items-center gap-4 text-[10px] sm:text-[11px] font-mono font-black uppercase tracking-wider"
+      {/* 3-Bubble Cloud Crest: smaller balanced left/right bubbles + larger dominant center dome */}
+      <div className="relative w-full h-[112px] xs:h-[122px] shrink-0 bg-white">
+        <svg
+          viewBox="0 0 390 120"
+          preserveAspectRatio="none"
+          className="w-full h-full block"
+          aria-hidden="true"
         >
-          {[1, 2, 3, 4, 5, 6].map((idx) => (
-            <div key={idx} className="inline-flex items-center gap-2 shrink-0">
-              <span className="text-black font-extrabold">See what your Instagram is missing</span>
-              <span className="text-black/60">→</span>
-              <span className="inline-flex items-center gap-1 bg-black text-white px-2 py-0.5 rounded-full text-[9px] font-black tracking-widest shadow-xs">
-                EXPERIENCE FRAME.AI
-                <ArrowRight size={10} className="text-[#FF5547] stroke-[3]" />
-              </span>
-              <span className="text-black/40 font-bold ml-1">•</span>
-            </div>
-          ))}
-        </motion.div>
+          {/* Left smaller bubble — fully visible inside left edge */}
+          <ellipse cx="64" cy="116" rx="64" ry="54" fill="#FF3131" />
+          {/* Centre largest, highest bubble */}
+          <ellipse cx="195" cy="94" rx="74" ry="82" fill="#FF3131" />
+          {/* Right smaller bubble — symmetrically balanced and inside right edge */}
+          <ellipse cx="326" cy="116" rx="64" ry="54" fill="#FF3131" />
+          {/* Seamless join into the orange body below */}
+          <rect x="0" y="112" width="390" height="12" fill="#FF3131" />
+        </svg>
       </div>
 
-      {/* 1. HEADLINE & SUBHEAD (Top Stack - Compact & Impactful with proper spacing from header) */}
-      <div className="text-center pt-1 xs:pt-2 relative z-10 flex flex-col items-center px-4">
-        
-        {/* Two capabilities as compact floating labels */}
-        <motion.div 
-          initial={{ opacity: 0, y: -5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-center gap-1.5 mb-2.5"
-        >
-          <span className="px-2.5 py-0.5 bg-black text-white rounded-full text-[8px] sm:text-[9px] font-black tracking-wider uppercase border border-white/20 shadow-sm flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF5547]" />
-            BUSINESS MARKETING
-          </span>
-          <span className="text-black font-black text-[10px]">+</span>
-          <span className="px-2.5 py-0.5 bg-white text-black rounded-full text-[8px] sm:text-[9px] font-black tracking-wider uppercase border border-black shadow-sm flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-black" />
-            CREATOR CLIPPING
-          </span>
-        </motion.div>
+      {/* Main Cloudy Orange Monster Body */}
+      <div className="flex-1 bg-[#FF3131] flex flex-col items-center justify-between px-5 pt-2 pb-[74px] relative -mt-px">
+        {/* Coordinated Animated Monster Face + Headline Cluster */}
+        <div className="flex-1 w-full flex flex-col items-center justify-center max-w-[340px] mx-auto -mt-4">
+          <div
+            onClick={() => setExprIndex((prev) => (prev + 1) % EXPRESSIONS.length)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                setExprIndex((prev) => (prev + 1) % EXPRESSIONS.length);
+              }
+            }}
+            aria-label="Animated Frame2Byte character"
+            className="w-[245px] xs:w-[270px] h-[145px] xs:h-[160px] cursor-pointer active:scale-[0.98] transition-transform"
+          >
+            <svg viewBox="0 0 280 165" className="w-full h-full overflow-visible">
+              <defs>
+                <clipPath id="left-eye-dome">
+                  <path d="M 52 84 A 34 34 0 0 1 120 84 Z" />
+                </clipPath>
+                <clipPath id="right-eye-dome">
+                  <path d="M 160 84 A 34 34 0 0 1 228 84 Z" />
+                </clipPath>
+              </defs>
 
-        {/* Modestly enlarged headline for stronger presence without overflowing */}
-        <motion.h1 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="text-[1.75rem] xs:text-[1.95rem] sm:text-3xl font-display font-black leading-[1.02] uppercase tracking-tight text-black"
-        >
-          WE TURN <br />
-          <span className="text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]">CONTENT</span> <br />
-          INTO ATTENTION.
-        </motion.h1>
+              <motion.g
+                animate={{
+                  x: current.faceX,
+                  y: current.faceY,
+                  rotate: current.faceRotate,
+                }}
+                transition={{ type: 'spring', stiffness: 210, damping: 20 }}
+                style={{ transformOrigin: '140px 88px' }}
+              >
+                <motion.g
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  {/* LEFT EYE */}
+                  <motion.g
+                    animate={{ scaleY: isBlinking ? 0.08 : 1 }}
+                    transition={{ duration: 0.09 }}
+                    style={{ transformOrigin: '86px 84px' }}
+                  >
+                    <path d="M 52 84 A 34 34 0 0 1 120 84 Z" fill="#FFFFFF" />
+                    <g clipPath="url(#left-eye-dome)">
+                      <motion.circle
+                        cx={86}
+                        cy={84}
+                        r={18}
+                        fill="#0B0B0B"
+                        animate={{
+                          x: current.pupilX,
+                          y: current.pupilY,
+                        }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                      />
+                    </g>
+                    <motion.path
+                      d="M 50 56 Q 68 48 92 44"
+                      stroke="#FF3131"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      fill="none"
+                      animate={{ opacity: current.mouthType === 'sad' ? 1 : 0 }}
+                      transition={{ duration: 0.2 }}
+                    />
+                  </motion.g>
 
-        <motion.p 
-          initial={{ opacity: 0, y: 5 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.4 }}
-          className="text-[11.5px] xs:text-xs sm:text-[13px] font-extrabold text-black/90 mt-2.5 max-w-[290px] leading-snug px-1"
-        >
-          We help brands and creators turn content into attention and growth.
-        </motion.p>
-      </div>
+                  {/* RIGHT EYE */}
+                  <motion.g
+                    animate={{ scaleY: isBlinking ? 0.08 : 1 }}
+                    transition={{ duration: 0.09 }}
+                    style={{ transformOrigin: '194px 84px' }}
+                  >
+                    <path d="M 160 84 A 34 34 0 0 1 228 84 Z" fill="#FFFFFF" />
+                    <g clipPath="url(#right-eye-dome)">
+                      <motion.circle
+                        cx={194}
+                        cy={84}
+                        r={18}
+                        fill="#0B0B0B"
+                        animate={{
+                          x: current.pupilX,
+                          y: current.pupilY,
+                        }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                      />
+                    </g>
+                    <motion.path
+                      d="M 230 56 Q 212 48 188 44"
+                      stroke="#FF3131"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      fill="none"
+                      animate={{ opacity: current.mouthType === 'sad' ? 1 : 0 }}
+                      transition={{ duration: 0.2 }}
+                    />
+                  </motion.g>
 
-      {/* 2. MAIN ILLUSTRATION (Slightly lower and centered with comfortable breathing space above Dynamic Island) */}
-      <div className="relative w-full max-w-[315px] mx-auto aspect-[4/3] flex items-center justify-center mt-auto mb-4 xs:mb-6">
-        
-        {/* Floating Sticker 1: 2.6M+ Views (Top-Left) */}
-        <motion.div
-          animate={{ y: [-3, 3, -3], rotate: [-2, 2, -2] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -top-1 left-0 z-30 bg-black text-white px-2.5 py-1.5 rounded-xl border border-white/20 shadow-[3px_3px_0px_#000] flex items-center gap-1.5 backdrop-blur-md"
-        >
-          <div className="w-5 h-5 rounded-md bg-[#FF3B2F] text-white flex items-center justify-center flex-shrink-0">
-            <Eye size={12} />
+                  {/* 1. Happy Open Smile with 2 Cute Teeth */}
+                  <motion.g
+                    initial={false}
+                    animate={{
+                      opacity: current.mouthType === 'happy-teeth' ? 1 : 0,
+                      scale: current.mouthType === 'happy-teeth' ? 1 : 0.85,
+                    }}
+                    transition={{ duration: 0.2 }}
+                    style={{ transformOrigin: '140px 116px' }}
+                  >
+                    <path
+                      d="M 103 102 L 177 102 A 37 36 0 0 1 103 102 Z"
+                      fill="#0B0B0B"
+                    />
+                    <rect x="130" y="102" width="9" height="11" rx="3" fill="#FFFFFF" />
+                    <rect x="141" y="102" width="9" height="11" rx="3" fill="#FFFFFF" />
+                  </motion.g>
+
+                  {/* 2. Sweet Warm Smile */}
+                  <motion.path
+                    d="M 110 112 Q 140 137 170 112"
+                    stroke="#0B0B0B"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    fill="none"
+                    initial={false}
+                    animate={{
+                      opacity: current.mouthType === 'smile-left' ? 1 : 0,
+                      scale: current.mouthType === 'smile-left' ? 1 : 0.85,
+                    }}
+                    transition={{ duration: 0.2 }}
+                    style={{ transformOrigin: '140px 120px' }}
+                  />
+
+                  {/* 3. Cheerful Grin */}
+                  <motion.g
+                    initial={false}
+                    animate={{
+                      opacity: current.mouthType === 'grin-right' ? 1 : 0,
+                      scale: current.mouthType === 'grin-right' ? 1 : 0.85,
+                    }}
+                    transition={{ duration: 0.2 }}
+                    style={{ transformOrigin: '140px 116px' }}
+                  >
+                    <path
+                      d="M 100 105 Q 140 100 180 105 A 40 32 0 0 1 100 105 Z"
+                      fill="#0B0B0B"
+                    />
+                    <path
+                      d="M 118 103 L 162 103 L 160 112 Q 140 115 120 112 Z"
+                      fill="#FFFFFF"
+                    />
+                  </motion.g>
+
+                  {/* 4. Cute Sad Frown */}
+                  <motion.path
+                    d="M 112 132 Q 140 106 168 132"
+                    stroke="#0B0B0B"
+                    strokeWidth="8.5"
+                    strokeLinecap="round"
+                    fill="none"
+                    initial={false}
+                    animate={{
+                      opacity: current.mouthType === 'sad' ? 1 : 0,
+                      scale: current.mouthType === 'sad' ? 1 : 0.85,
+                    }}
+                    transition={{ duration: 0.2 }}
+                    style={{ transformOrigin: '140px 120px' }}
+                  />
+
+                  {/* 5. Joyful Happy Wide Smile */}
+                  <motion.g
+                    initial={false}
+                    animate={{
+                      opacity: current.mouthType === 'happy-wide' ? 1 : 0,
+                      scale: current.mouthType === 'happy-wide' ? 1 : 0.85,
+                    }}
+                    transition={{ duration: 0.2 }}
+                    style={{ transformOrigin: '140px 118px' }}
+                  >
+                    <path
+                      d="M 104 103 Q 140 110 176 103 A 37 35 0 0 1 104 103 Z"
+                      fill="#0B0B0B"
+                    />
+                    <path
+                      d="M 124 128 Q 140 120 156 128 A 18 12 0 0 1 124 128 Z"
+                      fill="#FFFFFF"
+                      opacity="0.92"
+                    />
+                  </motion.g>
+                </motion.g>
+              </motion.g>
+            </svg>
           </div>
-          <div className="text-left">
-            <div className="text-[7px] font-black uppercase tracking-widest text-white/60 leading-none">REELS REACH</div>
-            <div className="text-[11px] font-display font-black text-[#FF5547] drop-shadow-[0_0_8px_rgba(255,59,47,0.8)] leading-none mt-0.5">2.6M+ VIEWS</div>
-          </div>
-        </motion.div>
 
-        {/* Floating Sticker 2: 85%+ Watch Rate (Top-Right) */}
-        <motion.div
-          animate={{ y: [3, -3, 3], rotate: [2, -2, 2] }}
-          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-          className="absolute -top-1 right-0 z-30 bg-white text-black px-2.5 py-1.5 rounded-xl border-2 border-black shadow-[3px_3px_0px_#000] flex items-center gap-1.5 transform rotate-2"
-        >
-          <div className="w-5 h-5 rounded-md bg-black text-[#FF5547] flex items-center justify-center flex-shrink-0">
-            <TrendingUp size={12} />
-          </div>
-          <div className="text-left">
-            <div className="text-[7px] font-black uppercase tracking-widest text-black/60 leading-none">RETENTION</div>
-            <div className="text-[11px] font-display font-black text-black leading-none mt-0.5">85%+ HOOK</div>
-          </div>
-        </motion.div>
-
-        {/* Floating Sticker 3: Scroll Stopper Newspaper Cutout (Center Right) */}
-        <motion.div
-          animate={{ y: [-2, 2, -2] }}
-          transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-1/2 -right-1 z-30 transform -translate-y-1/2 flex flex-col items-end pointer-events-none"
-        >
-          <div className="bg-black text-white px-2 py-0.5 font-display font-black text-[9px] tracking-widest uppercase border border-white/20 shadow-md transform -rotate-3">
-            SCROLL STOPPER
-          </div>
-          <div className="bg-[#FF3B2F] text-white px-2 py-0.5 font-display font-black text-[9px] tracking-widest uppercase border border-black shadow-[0_0_12px_rgba(255,59,47,0.5)] transform rotate-2 mt-0.5">
-            CREATIVE AI
-          </div>
-        </motion.div>
-
-        {/* Central Megaphone Vector Art */}
-        <div className="relative z-20 w-full h-full flex items-center justify-center p-1">
-          <svg viewBox="0 0 500 500" className="w-full h-full max-w-[210px] filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.3)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="mobile-halftone" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.5" fill="#000" />
-              </pattern>
-            </defs>
-
-            {/* Megaphone & Arm Group */}
-            <g transform="translate(10, 20)">
-              {/* Star Doodles */}
-              <path d="M 120 180 L 128 160 L 136 180 L 156 188 L 136 196 L 128 216 L 120 196 L 100 188 Z" fill="#000" />
-              <path d="M 380 100 L 385 85 L 390 100 L 405 105 L 390 110 L 385 125 L 380 110 L 365 105 Z" fill="#000" />
-              
-              {/* Megaphone Cone */}
-              <path d="M 230 250 L 400 130 C 420 120, 440 180, 430 250 C 420 320, 390 380, 370 370 L 220 280 Z" fill="#FFFFFF" stroke="#000000" strokeWidth="12" strokeLinejoin="round"/>
-              <path d="M 230 250 L 400 130 C 420 120, 440 180, 430 250 C 420 320, 390 380, 370 370 L 220 280 Z" fill="url(#mobile-halftone)" opacity="0.15"/>
-              
-              {/* Megaphone Opening */}
-              <ellipse cx="400" cy="250" rx="30" ry="120" fill="#111111" stroke="#000000" strokeWidth="8"/>
-              <ellipse cx="400" cy="250" rx="20" ry="105" fill="#FFFFFF" />
-
-              {/* Base Body */}
-              <rect x="170" y="225" width="60" height="60" rx="8" fill="#111111" stroke="#000000" strokeWidth="8" />
-              <circle cx="160" cy="255" r="28" fill="#FFFFFF" stroke="#000000" strokeWidth="8" />
-              
-              {/* Soundwaves */}
-              <path d="M 440 180 Q 470 250 440 320" stroke="#000000" strokeWidth="6" strokeLinecap="round" />
-              <path d="M 460 150 Q 500 250 460 350" stroke="#000000" strokeWidth="6" strokeLinecap="round" strokeDasharray="8 8" />
-
-              {/* Hand holding Megaphone */}
-              <path d="M 175 285 L 145 420 C 140 440, 190 450, 205 420 L 225 310 Z" fill="#FFFFFF" stroke="#000000" strokeWidth="10" strokeLinejoin="round"/>
-              <path d="M 175 285 L 145 420 C 140 440, 190 450, 205 420 L 225 310 Z" fill="url(#mobile-halftone)" opacity="0.3"/>
-              
-              {/* Sleeve */}
-              <path d="M 120 400 L 220 480 L 150 510 L 80 430 Z" fill="#111111" stroke="#000" strokeWidth="6"/>
-            </g>
-          </svg>
+          <h1 className="mt-2 font-display font-black uppercase text-white text-[1.72rem] xs:text-[1.95rem] leading-[0.98] tracking-tight text-center">
+            WHERE CONTENT <br />
+            MEETS ATTENTION
+          </h1>
         </div>
 
-        {/* Floating Sticker 4: AI Growth System (Bottom Left) */}
-        <motion.div
-          animate={{ y: [2, -2, 2] }}
-          transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -bottom-1 left-0 z-30 bg-black text-white px-2.5 py-1 rounded-lg border border-white/20 shadow-[2px_2px_0px_#000] flex items-center gap-1"
+        <button
+          type="button"
+          onClick={handleScrollDown}
+          className="text-white/75 hover:text-white font-mono font-bold text-[10px] uppercase tracking-widest py-1 cursor-pointer transition-colors"
         >
-          <Sparkles size={12} className="text-[#FF5547] animate-pulse drop-shadow-[0_0_8px_rgba(255,59,47,0.8)]" />
-          <span className="text-[9px] font-black uppercase tracking-wider">AI CONTENT SYSTEM</span>
-        </motion.div>
-
-        {/* Subtle scroll indicator */}
-        <div className="absolute -bottom-2 right-4 z-20 text-black/60 font-mono font-black text-[10px] tracking-wider pointer-events-none uppercase">
           SCROLL ↓
-        </div>
+        </button>
       </div>
-
-    </div>
+    </section>
   );
 }

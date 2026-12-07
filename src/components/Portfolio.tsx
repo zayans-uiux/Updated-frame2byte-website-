@@ -21,7 +21,15 @@ const showcaseDesigns = [
   { id: 105, title: 'GRAPHIC 05', category: 'E-COMMERCE DESIGN', src: '/images/grindup_post1.png' },
 ];
 
-function Modal({ isOpen, onClose, children }: { isOpen: boolean, onClose: () => void, children: React.ReactNode }) {
+function Modal({
+  isOpen,
+  onClose,
+  children,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -46,13 +54,13 @@ function Modal({ isOpen, onClose, children }: { isOpen: boolean, onClose: () => 
           <div className="w-full flex justify-between items-center mb-4 max-w-5xl mx-auto">
             <button
               onClick={onClose}
-              className="flex items-center gap-2 bg-[#FF3B2F] px-4 py-2 rounded-md text-white font-black tracking-widest text-xs uppercase shadow-lg hover:bg-[#E02D21] transition-all"
+              className="flex items-center gap-2 bg-[#FF3131] px-4 py-2 rounded-md text-white font-black tracking-widest text-xs uppercase shadow-lg hover:bg-[#D92323] transition-all cursor-pointer"
             >
               <ChevronLeft size={18} />
               <span>CLOSE PREVIEW</span>
             </button>
           </div>
-          
+
           <div className="flex-1 w-full flex items-center justify-center relative max-w-5xl mx-auto overflow-hidden">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
@@ -71,37 +79,44 @@ function Modal({ isOpen, onClose, children }: { isOpen: boolean, onClose: () => 
 }
 
 export default function Portfolio() {
-  const [selectedMedia, setSelectedMedia] = useState<any>(null);
+  const [selectedMedia, setSelectedMedia] = useState<{
+    type: 'video' | 'image';
+    src: string;
+    title: string;
+  } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const openModal = (media: any) => {
+  const openModal = (media: { type: 'video' | 'image'; src: string; title: string }) => {
     setSelectedMedia(media);
     setIsModalOpen(true);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
-    setTimeout(() => setSelectedMedia(null), 300);
+    setTimeout(() => setSelectedMedia(null), 250);
   };
 
   return (
-    <section id="portfolio" className="py-14 sm:py-20 bg-[#F5F4EF] text-black border-b border-black/10 relative overflow-hidden">
+    <section
+      id="portfolio"
+      className="py-10 sm:py-14 bg-white text-black border-b border-black/10 relative overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        
-        {/* ================= SECTION 1: REELS N CLIPPING ================= */}
-        <div className="mb-10 sm:mb-14 lg:mb-16">
+        <div className="mb-10 sm:mb-12">
           <ReelShowcase
             reels={showcaseReels}
             onOpenModal={(item) => openModal({ ...item, type: 'video' })}
+            onOrangeBg={false}
             title={
               <>
-                REELS N <br />
-                <span className="text-[#FF3B2F]">CLIPPING.</span>
+                REELS & <br />
+                <span className="text-[#FF3131]">VIDEO.</span>
               </>
             }
             subtitle={
               <>
-                HIGH-RETENTION SHORT-FORM EDITS AND VIRAL CLIPS DESIGNED FOR <span className="text-[#FF3B2F]">RAPID AUDIENCE GROWTH.</span>
+                HIGH-RETENTION SHORT-FORM EDITS AND MOTION PRODUCTIONS DESIGNED FOR{' '}
+                <span className="text-[#FF3131]">RAPID AUDIENCE GROWTH.</span>
               </>
             }
             categoryNumber="01"
@@ -109,35 +124,35 @@ export default function Portfolio() {
             categoryTag="[HIGH-RETENTION REELS]"
             actionButton={
               <Link
-                to="/portfolio"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-md font-black text-xs sm:text-sm uppercase tracking-wider hover:bg-[#FF3B2F] transition-colors shadow-[4px_4px_0px_#FF3B2F] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                to="/works"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-xl font-black text-xs uppercase tracking-wider hover:bg-[#FF3131] transition-colors cursor-pointer"
               >
-                <span>EXPLORE FULL PORTFOLIO</span>
-                <ArrowUpRight size={16} className="stroke-[3]" />
+                <span>EXPLORE ALL WORK</span>
+                <ArrowUpRight size={15} className="stroke-[3]" />
               </Link>
             }
           />
         </div>
 
-        {/* ================= SLIM HORIZONTAL DIVIDER LINE (REFERENCE IMAGE 2) ================= */}
-        <div className="w-full my-8 sm:my-12 lg:my-14 flex items-center justify-center px-2 sm:px-6">
-          <div className="w-full h-px bg-black/15 max-w-6xl mx-auto" />
+        <div className="w-full my-8 flex items-center justify-center">
+          <div className="w-full h-px bg-black/10" />
         </div>
 
-        {/* ================= SECTION 2: GRAPHIC DESIGNS & PINS ================= */}
         <div>
           <GraphicDesignShowcase
             items={showcaseDesigns}
             onOpenModal={(item) => openModal({ ...item, type: 'image' })}
+            onOrangeBg={false}
             title={
               <>
                 GRAPHIC <br />
-                <span className="text-[#FF3B2F]">DESIGN.</span>
+                <span className="text-[#FF3131]">DESIGN.</span>
               </>
             }
             subtitle={
               <>
-                HIGH-IMPACT BRAND ARTWORK, SOCIAL CREATIVES, AND CAMPAIGN POSTERS CRAFTED FOR VIRAL ATTRACTION.
+                HIGH-IMPACT BRAND ARTWORK, SOCIAL CREATIVES, AND CAMPAIGN POSTERS CRAFTED FOR{' '}
+                <span className="text-[#FF3131]">VIRAL ATTRACTION.</span>
               </>
             }
             categoryNumber="02"
@@ -145,20 +160,17 @@ export default function Portfolio() {
             categoryTag="[PINS]"
             actionButton={
               <Link
-                to="/portfolio"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-md font-black text-xs sm:text-sm uppercase tracking-wider hover:bg-[#FF3B2F] transition-colors shadow-[4px_4px_0px_#FF3B2F] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
+                to="/works"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-black text-white rounded-xl font-black text-xs uppercase tracking-wider hover:bg-[#FF3131] transition-colors cursor-pointer"
               >
                 <span>VIEW ALL PINS</span>
-                <ArrowUpRight size={16} className="stroke-[3]" />
+                <ArrowUpRight size={15} className="stroke-[3]" />
               </Link>
             }
-            isWhiteBg={false}
           />
         </div>
-
       </div>
 
-      {/* Modal Lightbox */}
       <Modal isOpen={isModalOpen} onClose={closeModal}>
         {selectedMedia?.type === 'video' ? (
           <video
@@ -183,5 +195,3 @@ export default function Portfolio() {
     </section>
   );
 }
-
-

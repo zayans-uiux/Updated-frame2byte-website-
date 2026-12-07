@@ -1,108 +1,108 @@
 import { motion } from 'framer-motion';
-import { Video, Layers, LineChart, Cpu } from 'lucide-react';
+import { Palette, Video, Layers, ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const servicePillars = [
   {
     num: '01',
-    title: 'SHORT-FORM CONTENT SYSTEMS',
-    desc: 'High-retention reel edits, viral hooks, and scripted storytelling engineered to maximize watch time and organic reach.',
-    icon: <Video className="text-black stroke-[2.5]" size={28} />,
-    illustration: (
-      <div className="w-11 h-11 rounded-lg bg-black text-[#FF3B2F] flex items-center justify-center font-display font-black text-xl shadow-md border border-black">
-        ▶
-      </div>
-    )
+    title: 'GRAPHIC DESIGN',
+    desc: 'Single posts, carousels, storytelling sequences, brand marketing creatives, and AI product design.',
+    startingInr: 'From ₹699',
+    to: '/services/graphic-design',
+    icon: <Palette size={18} className="text-[#FF3131]" />,
   },
   {
     num: '02',
-    title: 'BRANDING & CREATIVE DIRECTION',
-    desc: 'Cohesive visual identity systems, graphic assets, and premium layouts that position your business as an industry authority.',
-    icon: <Layers className="text-black stroke-[2.5]" size={28} />,
-    illustration: (
-      <div className="px-3 py-1.5 rounded-md bg-black text-white font-display font-black text-xs uppercase flex items-center shadow-md">
-        <span>F2B</span>
-      </div>
-    )
+    title: 'REELS',
+    desc: 'Basic to premium short-form edits, AI reel creation, sound design, and advanced motion graphics.',
+    startingInr: 'From ₹999',
+    to: '/services/reels',
+    icon: <Video size={18} className="text-[#FF3131]" />,
   },
   {
     num: '03',
-    title: 'GROWTH MARKETING STRATEGY',
-    desc: 'Data-backed audience positioning, offer framing, and creative testing frameworks designed for measurable business growth.',
-    icon: <LineChart className="text-black stroke-[2.5]" size={28} />,
-    illustration: (
-      <div className="px-3 py-1.5 rounded-md bg-[#FF3B2F] text-white font-display font-black text-xs uppercase shadow-md">
-        +350% ROI
-      </div>
-    )
-  },
-  {
-    num: '04',
-    title: 'AI-POWERED CONTENT ENGINES',
-    desc: 'Instant business audits, AI-synthesized research, and automated creative workflows that produce high-performing assets 10x faster.',
-    icon: <Cpu className="text-black stroke-[2.5]" size={28} />,
-    illustration: (
-      <div className="w-11 h-11 rounded-lg bg-black text-[#FF5547] flex items-center justify-center font-display font-black text-xs shadow-[0_0_12px_rgba(255,59,47,0.5)] uppercase border border-black">
-        AI
-      </div>
-    )
+    title: 'ADDITIONAL IDENTITY',
+    desc: 'Structured script writing, monthly content planning calendars, and complete brand build-up direction.',
+    startingInr: 'From ₹799',
+    to: '/services/additional-identity',
+    icon: <Layers size={18} className="text-[#FF3131]" />,
   },
 ];
 
 export default function Services() {
   return (
-    <section id="services" className="pt-8 sm:pt-12 lg:pt-14 pb-12 sm:pb-16 lg:pb-18 bg-[#FF3B2F] text-black border-b-2 border-black relative overflow-hidden scroll-mt-14 sm:scroll-mt-16">
+    <section
+      id="services"
+      className="py-10 sm:py-12 bg-[#FF3131] text-black border-b-2 border-black relative overflow-hidden scroll-mt-16"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        
-        {/* Header Block - Spread cleanly across 2 lines and shifted up */}
-        <div className="text-center max-w-4xl lg:max-w-5xl mx-auto mb-7 sm:mb-9 lg:mb-10">
-          <div className="inline-block bg-black text-white px-3 py-1 rounded-full text-[10px] sm:text-xs font-black tracking-widest uppercase mb-2.5 sm:mb-3 shadow-md border border-white/20">
-            WHAT WE DO
+        {/* Compact Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b border-black/15">
+          <div className="max-w-lg">
+            <div className="inline-block bg-black text-white px-2.5 py-0.5 rounded-full text-[9.5px] font-black tracking-widest uppercase mb-2">
+              WHAT WE DO
+            </div>
+            <h2 className="text-xl sm:text-2xl lg:text-[32px] font-display font-black tracking-tight uppercase leading-[1.02] text-black">
+              FRAME2BYTE{' '}
+              <span className="text-white drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)]">
+                STANDALONE SERVICES
+              </span>
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] xl:text-[58px] font-display font-black tracking-tight uppercase leading-[0.95] text-black">
-            <span className="block whitespace-normal sm:whitespace-nowrap">FROM IDEAS TO IMPACT,</span>
-            <span className="block text-white drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] whitespace-normal sm:whitespace-nowrap">WE DO IT ALL.</span>
-          </h2>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              to="/services"
+              className="px-4 py-2.5 bg-black text-white rounded-xl font-display font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 hover:bg-neutral-900 transition-colors shadow-[3px_3px_0px_#FFF]"
+            >
+              <span>ALL SERVICES</span>
+              <ArrowUpRight size={14} className="stroke-[3]" />
+            </Link>
+          </div>
         </div>
 
-        {/* 4 Cream Card Pillars */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        {/* Compact 3-Column Pillars (Always INR on Homepage) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {servicePillars.map((service, i) => (
             <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
+              key={service.num}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="bg-[#F5F4EF] p-5 sm:p-6 rounded-[1.5rem] border-2 border-black shadow-[5px_5px_0px_#0B0B0B] flex flex-col justify-between hover:-translate-y-1.5 hover:shadow-[8px_8px_0px_#0B0B0B] transition-all duration-300 group"
+              transition={{ delay: i * 0.06 }}
             >
-              <div>
-                <div className="flex items-center justify-between mb-3.5 sm:mb-4">
-                  <span className="font-display font-black text-2xl sm:text-3xl text-black/30 group-hover:text-[#FF3B2F] transition-colors">
-                    {service.num}
-                  </span>
-                  {service.illustration}
+              <Link
+                to={service.to}
+                className="h-full bg-white p-5 rounded-2xl border-2 border-black shadow-[5px_5px_0px_#0B0B0B] flex flex-col justify-between hover:-translate-y-1 transition-all duration-200 group cursor-pointer"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="font-mono font-black text-xs text-black/55 tabular-nums">
+                      {service.num} · {service.startingInr}
+                    </span>
+                    <div className="w-9 h-9 rounded-lg bg-black flex items-center justify-center">
+                      {service.icon}
+                    </div>
+                  </div>
+
+                  <h3 className="text-lg font-display font-black text-black uppercase tracking-tight mb-1.5">
+                    {service.title}
+                  </h3>
+
+                  <p className="text-xs font-semibold text-black/75 leading-relaxed mb-4">
+                    {service.desc}
+                  </p>
                 </div>
 
-                <h3 className="text-base sm:text-lg lg:text-xl font-display font-black text-black uppercase tracking-tight mb-2 leading-tight">
-                  {service.title}
-                </h3>
-
-                <p className="text-xs sm:text-[13px] font-bold text-black/70 leading-relaxed mb-4">
-                  {service.desc}
-                </p>
-              </div>
-
-              <div className="pt-3 border-t border-black/10 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-black group-hover:text-[#FF3B2F] transition-colors">
-                <span>STRATEGIC CAPABILITY</span>
-                <span>↗</span>
-              </div>
+                <div className="pt-2.5 border-t border-black/10 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-black group-hover:text-[#FF3131] transition-colors">
+                  <span>CLICK HERE →</span>
+                  <ArrowUpRight size={14} className="stroke-[3]" />
+                </div>
+              </Link>
             </motion.div>
           ))}
         </div>
-
       </div>
     </section>
   );
 }
-
-

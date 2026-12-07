@@ -1,19 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Syne:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Syne:wght@700;800&family=Space+Grotesk:wght@500;700&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Syne", "Plus Jakarta Sans", sans-serif;
+  --font-impact: "Anton", "Syne", Impact, sans-serif;
   --font-mono: "Space Grotesk", monospace;
-  
-  --color-brand-red: #FF3B2F;
-  --color-brand-red-dark: #E02D21;
-  --color-brand-orange: #FF3B2F;
+
+  --color-brand-red: #FF3131;
+  --color-brand-red-dark: #D92323;
+  --color-brand-orange: #FF3131;
   --color-brand-black: #0B0B0B;
   --color-brand-dark: #121212;
   --color-brand-cream: #F5F4EF;
   --color-brand-cream-light: #FFFBF5;
-  --color-brand-neon: #FF3B2F;
+  --color-brand-neon: #FF3131;
 }
 
 @layer base {
@@ -27,7 +28,7 @@
   .glass {
     @apply bg-white/5 backdrop-blur-xl border border-white/10;
   }
-  
+
   .glass-dark {
     @apply bg-black/40 backdrop-blur-xl border border-white/10;
   }
@@ -35,11 +36,11 @@
   .glass-hover {
     @apply hover:bg-white/10 hover:border-brand-red/50 transition-all duration-300;
   }
-  
+
   .neon-glow {
-    box-shadow: 0 0 25px rgba(255, 59, 47, 0.3);
+    box-shadow: 0 0 25px rgba(255, 49, 49, 0.3);
   }
-  
+
   .neon-border {
     @apply border border-brand-red/40 hover:border-brand-red transition-colors duration-300;
   }
@@ -49,7 +50,7 @@
   }
 
   .red-gradient {
-    @apply bg-gradient-to-br from-[#FF3B2F] to-[#E02D21];
+    @apply bg-gradient-to-br from-[#FF3131] to-[#D92323];
   }
 
   .cream-bg {
@@ -57,11 +58,11 @@
   }
 
   .editorial-shadow {
-    box-shadow: 6px 6px 0px #0B0B0B;
+    box-shadow: 5px 5px 0px #0B0B0B;
   }
 
   .editorial-shadow-red {
-    box-shadow: 6px 6px 0px #FF3B2F;
+    box-shadow: 5px 5px 0px #FF3131;
   }
 }
 
@@ -111,6 +112,5 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FF3B2F;
+  background: #FF3131;
 }
-

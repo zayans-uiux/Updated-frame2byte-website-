@@ -7,10 +7,9 @@ export default function ContactPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pt-16 sm:pt-20 min-h-screen bg-[#FF3B2F] flex flex-col justify-start"
+      className="pt-16 sm:pt-20 pb-16 sm:pb-8 min-h-screen bg-white text-black flex flex-col justify-start"
     >
-      <CTA />
+      <CTA theme="white" />
     </motion.div>
   );
 }
-

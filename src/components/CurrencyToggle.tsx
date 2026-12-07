@@ -12,55 +12,52 @@ export default function CurrencyToggle({
 }: CurrencyToggleProps) {
   const { currency, setCurrency } = useCurrency();
 
-  // Black oval cell container with white text across all variants for high contrast impact
   const containerStyle =
     variant === 'orange'
-      ? 'bg-black text-white border-2 border-black shadow-md'
+      ? 'bg-black text-white border-[1.5px] border-black shadow-[2px_2px_0px_#FFF]'
       : variant === 'light'
-      ? 'bg-black text-white border border-black/20 shadow-sm'
-      : 'bg-black text-white border border-white/20 shadow-lg';
+      ? 'bg-black text-white border-[1.5px] border-black shadow-[2px_2px_0px_#0B0B0B]'
+      : 'bg-black text-white border border-white/20 shadow-md';
 
   return (
     <div className={`flex justify-end items-center ${className}`}>
       <div
-        className={`relative inline-flex items-center p-1 rounded-full backdrop-blur-md transition-all ${containerStyle}`}
+        className={`relative inline-flex items-center p-0.5 rounded-full backdrop-blur-md transition-transform duration-200 md:hover:scale-[1.03] ${containerStyle}`}
       >
-        {/* INR Option */}
         <button
           type="button"
           onClick={() => setCurrency('INR')}
           aria-label="Switch to INR pricing"
-          className={`relative z-10 px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center justify-center transition-colors duration-300 select-none ${
+          className={`relative z-10 px-2.5 sm:px-3 py-1 min-h-[26px] sm:min-h-[28px] rounded-full text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider flex items-center justify-center transition-colors duration-200 select-none cursor-pointer ${
             currency === 'INR'
               ? 'text-white'
-              : 'text-white/70 hover:text-white'
+              : 'text-white/75 hover:text-white'
           }`}
         >
           {currency === 'INR' && (
             <motion.div
               layoutId="activeCurrencyPill"
-              className="absolute inset-0 bg-[#FF3B2F] rounded-full shadow-[0_2px_8px_rgba(255,59,47,0.5)] border border-white/20 z-0"
+              className="absolute inset-0 bg-[#FF3131] rounded-full border border-white/20 z-0"
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
             />
           )}
           <span className="relative z-10 whitespace-nowrap">INR (₹)</span>
         </button>
 
-        {/* USD Option */}
         <button
           type="button"
           onClick={() => setCurrency('USD')}
           aria-label="Switch to USD pricing"
-          className={`relative z-10 px-3 py-1.5 min-h-[34px] rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider flex items-center justify-center transition-colors duration-300 select-none ${
+          className={`relative z-10 px-2.5 sm:px-3 py-1 min-h-[26px] sm:min-h-[28px] rounded-full text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider flex items-center justify-center transition-colors duration-200 select-none cursor-pointer ${
             currency === 'USD'
               ? 'text-white'
-              : 'text-white/70 hover:text-white'
+              : 'text-white/75 hover:text-white'
           }`}
         >
           {currency === 'USD' && (
             <motion.div
               layoutId="activeCurrencyPill"
-              className="absolute inset-0 bg-[#FF3B2F] rounded-full shadow-[0_2px_8px_rgba(255,59,47,0.5)] border border-white/20 z-0"
+              className="absolute inset-0 bg-[#FF3131] rounded-full border border-white/20 z-0"
               transition={{ type: 'spring', stiffness: 500, damping: 35 }}
             />
           )}
@@ -70,4 +67,3 @@ export default function CurrencyToggle({
     </div>
   );
 }
-

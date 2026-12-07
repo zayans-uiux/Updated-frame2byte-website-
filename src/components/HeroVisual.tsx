@@ -20,7 +20,7 @@ export default function HeroVisual({ isMobile = false }: { isMobile?: boolean })
               : 'top-0 sm:top-4 left-0 sm:-left-4 p-3 sm:p-4 gap-3 text-xs sm:text-sm border-2'
           }`}
         >
-          <div className={`${isMobile ? 'w-6 h-6 rounded-md' : 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl'} bg-[#FF3B2F] text-white flex items-center justify-center font-black flex-shrink-0`}>
+          <div className={`${isMobile ? 'w-6 h-6 rounded-md' : 'w-9 h-9 sm:w-10 sm:h-10 rounded-xl'} bg-[#FF3131] text-white flex items-center justify-center font-black flex-shrink-0`}>
             <Eye size={isMobile ? 12 : 20} />
           </div>
           <div className="text-left">
@@ -57,7 +57,7 @@ export default function HeroVisual({ isMobile = false }: { isMobile?: boolean })
           <div className="bg-black text-white px-3 sm:px-4 py-1 font-display font-black text-xs sm:text-sm tracking-widest uppercase border border-white/20 shadow-xl transform -rotate-3">
             SCROLL STOPPER
           </div>
-          <div className="bg-[#FF3B2F] text-white px-3 sm:px-4 py-1 font-display font-black text-xs sm:text-sm tracking-widest uppercase border-2 border-black shadow-[0_0_15px_rgba(255,59,47,0.5)] transform rotate-2 mt-1">
+          <div className="bg-[#FF3131] text-white px-3 sm:px-4 py-1 font-display font-black text-xs sm:text-sm tracking-widest uppercase border-2 border-black shadow-[0_0_15px_rgba(255,59,47,0.5)] transform rotate-2 mt-1">
             CREATIVE AI
           </div>
         </motion.div>
@@ -128,7 +128,7 @@ export default function HeroVisual({ isMobile = false }: { isMobile?: boolean })
           }`}>
             WE MAKE IT
           </div>
-          <div className={`bg-[#FF3B2F] text-white font-display font-black tracking-widest uppercase border border-black shadow-[3px_3px_0px_#000] transform rotate-1 -mt-0.5 ${
+          <div className={`bg-[#FF3131] text-white font-display font-black tracking-widest uppercase border border-black shadow-[3px_3px_0px_#000] transform rotate-1 -mt-0.5 ${
             isMobile ? 'px-2 py-0.5 text-[9px]' : 'px-3.5 py-1 text-sm sm:text-xl border-2 shadow-[4px_4px_0px_#000] -mt-1'
           }`}>
             UNMISSABLE

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#0B0B0B] text-white py-16 sm:py-20 border-t border-white/10 relative overflow-hidden">
+    <footer className="bg-[#0B0B0B] text-white pt-14 pb-24 md:py-20 border-t border-white/10 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid md:grid-cols-2 lg:grid-cols-12 gap-10 pb-16 border-b border-white/10">
           
@@ -51,11 +51,10 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs font-bold uppercase tracking-wider text-white/70">
               <li><Link to="/" className="hover:text-[#FF3B2F] transition-colors">Home</Link></li>
-              <li><Link to="/#about" className="hover:text-[#FF3B2F] transition-colors">About Me</Link></li>
-              <li><Link to="/portfolio" className="hover:text-[#FF3B2F] transition-colors">Our Work</Link></li>
+              <li><Link to="/works" className="hover:text-[#FF3B2F] transition-colors">Work</Link></li>
               <li><Link to="/services" className="hover:text-[#FF3B2F] transition-colors">Services</Link></li>
-              <li><Link to="/plans" className="hover:text-[#FF3B2F] transition-colors">Plans</Link></li>
-              <li><Link to="/contact" className="hover:text-[#FF3B2F] transition-colors">Connect With Me</Link></li>
+              <li><Link to="/frameai" className="hover:text-[#FF3B2F] transition-colors">Frame.AI</Link></li>
+              <li><Link to="/contact" className="hover:text-[#FF3B2F] transition-colors">Let's Talk</Link></li>
             </ul>
           </div>
 

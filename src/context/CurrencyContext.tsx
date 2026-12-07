@@ -11,23 +11,10 @@ interface CurrencyContextType {
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
 export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currency, setCurrencyState] = useState<Currency>(() => {
-    try {
-      const saved = localStorage.getItem('f2b_currency');
-      if (saved === 'USD' || saved === 'INR') return saved as Currency;
-    } catch {
-      // Ignore
-    }
-    return 'INR';
-  });
+  const [currency, setCurrencyState] = useState<Currency>('INR');
 
   const setCurrency = (c: Currency) => {
     setCurrencyState(c);
-    try {
-      localStorage.setItem('f2b_currency', c);
-    } catch {
-      // Ignore
-    }
   };
 
   const formatPrice = (inr: string, usd: string) => {

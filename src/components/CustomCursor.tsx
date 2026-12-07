@@ -62,7 +62,7 @@ export default function CustomCursor() {
 
       {/* Center High-Precision Neon Dot */}
       <motion.div
-        className="fixed rounded-full bg-[#FF3B2F] pointer-events-none shadow-[0_0_8px_#FF3B2F]"
+        className="fixed rounded-full bg-[#FF3131] pointer-events-none shadow-[0_0_8px_#FF3131]"
         animate={{
           x: mousePosition.x - (isHovered ? 4 : 3),
           y: mousePosition.y - (isHovered ? 4 : 3),

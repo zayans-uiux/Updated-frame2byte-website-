@@ -1,29 +1,74 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Menu, X, ArrowUpRight, MessageSquare, Sparkles } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import {
+  MobilePageTheme,
+  detectThemeAtPoint,
+  getFallbackMobileTheme,
+} from '../utils/mobilePageTheme';
 
 const navLinks = [
   { name: 'HOME', href: '/' },
   { name: 'WORK', href: '/works' },
   { name: 'SERVICES', href: '/services' },
-  { name: 'CLIPPING', href: '/clipping' },
-  { name: 'PLANS', href: '/plans' },
-  { name: 'FRAMEAI', href: '/frameai' },
+  { name: 'FRAME.AI', href: '/frameai' },
 ];
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const navRef = useRef<HTMLElement | null>(null);
+  const [pageTheme, setPageTheme] = useState<MobilePageTheme>(() =>
+    getFallbackMobileTheme(location.pathname)
+  );
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Shared section background color detector for BOTH mobile and desktop headers
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const updateTopTheme = () => {
+      rafId = null;
+      if (typeof window === 'undefined') return;
+      const sampleY = window.innerWidth >= 768 ? 72 : 74;
+      const detected = detectThemeAtPoint(
+        Math.round(window.innerWidth / 2),
+        sampleY,
+        navRef.current,
+        location.pathname
+      );
+      setPageTheme(detected);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateTopTheme);
+    };
+
+    updateTopTheme();
+    const timer = window.setTimeout(updateTopTheme, 120);
+    const settleTimer = window.setTimeout(updateTopTheme, 350);
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(settleTimer);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [location.pathname]);
 
   // Handle hash links on home page
   useEffect(() => {
@@ -47,73 +92,172 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
+  const isMobileHomeTop = location.pathname === '/' && !isScrolled;
+
+  const mobileNavBarThemeClass = isMobileHomeTop
+    ? 'bg-white border-b-0 shadow-none'
+    : pageTheme === 'white'
+    ? 'bg-white border-b border-black/15 shadow-none'
+    : pageTheme === 'orange'
+    ? 'bg-[#FF3131] border-b border-black/20 shadow-none'
+    : 'bg-[#0B0B0B] border-b border-white/15 shadow-none';
+
+  const desktopNavBarThemeClass =
+    pageTheme === 'white'
+      ? 'md:bg-white md:border-b md:border-black/15 md:shadow-none'
+      : pageTheme === 'orange'
+      ? 'md:bg-[#FF3131] md:border-b md:border-black/20 md:shadow-none'
+      : 'md:bg-[#0B0B0B] md:border-b md:border-white/15 md:shadow-none';
+
+  const getDesktopLinkClass = (isActive: boolean) => {
+    if (pageTheme === 'orange') {
+      return isActive ? 'text-white' : 'text-[#0B0B0B] hover:text-white';
+    }
+    if (pageTheme === 'white') {
+      return isActive ? 'text-[#FF3131]' : 'text-[#0B0B0B] hover:text-[#FF3131]';
+    }
+    return isActive ? 'text-[#FF3131]' : 'text-white/90 hover:text-[#FF3131]';
+  };
+
   return (
     <>
       <nav
-        className="fixed top-0 left-0 right-0 z-[60] transition-all duration-300 py-2.5 sm:py-3.5 bg-[#111111] border-b border-white/10 shadow-xl"
+        ref={navRef}
+        className={`fixed top-0 left-0 right-0 z-[60] transition-colors duration-300 py-2.5 sm:py-3 ${mobileNavBarThemeClass} ${desktopNavBarThemeClass}`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 group">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2 group shrink-0">
+            {/* MOBILE HOME TOP: Bold compact F2B + FRAME2BYTE matching brand identity */}
+            {isMobileHomeTop ? (
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="md:hidden font-display font-black uppercase tracking-tighter text-[13.5px] flex items-center gap-1"
+              >
+                <span className="bg-[#FF3131] text-white px-1.5 py-0.5 rounded text-[9px] font-black leading-none">
+                  F2B
+                </span>
+                <span className="text-[#0B0B0B]">
+                  FRAME<span className="text-[#FF3131]">2</span>BYTE
+                </span>
+              </motion.div>
+            ) : (
+              /* OTHER MOBILE PAGES & SCROLLED: Only F2B orange badge (no FRAME2BYTE text) */
+              <motion.div
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="md:hidden flex items-center"
+              >
+                <span
+                  className={`bg-[#FF3131] text-white px-2 py-0.5 rounded text-xs font-display font-black tracking-tight uppercase ${
+                    pageTheme === 'orange' ? 'border-2 border-[#0B0B0B] shadow-[2px_2px_0px_#0B0B0B]' : ''
+                  }`}
+                >
+                  F2B
+                </span>
+              </motion.div>
+            )}
+
+            {/* DESKTOP & TABLET LOGO — adapts cleanly to orange, white, or black header */}
             <motion.div
               initial={{ opacity: 0, x: -15 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-lg sm:text-2xl font-display font-black tracking-tighter text-white uppercase flex items-center gap-1.5"
+              className="hidden md:flex text-lg lg:text-xl font-display font-black tracking-tighter uppercase items-center gap-1.5 transition-colors duration-300"
             >
-              <span className="bg-[#FF3B2F] text-white px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-xs font-black">F2B</span>
-              <span><span className="text-white">FRAME</span><span className="text-[#FF3B2F]">2</span><span className="text-white">BYTE</span></span>
+              <span
+                className={`px-2 py-0.5 rounded text-xs font-black transition-colors duration-300 ${
+                  pageTheme === 'orange'
+                    ? 'bg-[#0B0B0B] text-white'
+                    : 'bg-[#FF3131] text-white'
+                }`}
+              >
+                F2B
+              </span>
+              <span
+                className={`transition-colors duration-300 ${
+                  pageTheme === 'black' ? 'text-white' : 'text-[#0B0B0B]'
+                }`}
+              >
+                FRAME
+                <span className={pageTheme === 'orange' ? 'text-white' : 'text-[#FF3131]'}>
+                  2
+                </span>
+                BYTE
+              </span>
             </motion.div>
           </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-2 md:gap-2.5 lg:gap-3.5 xl:gap-4">
-            {navLinks.map((link, i) => {
-              const isFrameAi = link.name === 'FRAMEAI';
-              const isActive = location.pathname === link.href;
+          {/* Desktop Nav — right-aligned group with uniform clean typography */}
+          <div className="hidden md:flex items-center justify-end gap-5 lg:gap-7 ml-auto">
+            {navLinks.map((link) => {
+              const isActive =
+                link.href === '/works'
+                  ? location.pathname === '/works' || location.pathname === '/portfolio'
+                  : link.href === '/services'
+                  ? location.pathname.startsWith('/services')
+                  : location.pathname === link.href;
               return (
-                <motion.div
+                <Link
                   key={link.name}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
+                  to={link.href}
+                  className={`text-[11px] font-black tracking-wider uppercase whitespace-nowrap transition-colors duration-200 ${getDesktopLinkClass(
+                    isActive
+                  )}`}
                 >
-                  <Link
-                    to={link.href}
-                    className={`text-[10px] md:text-[10.5px] lg:text-[11px] font-black tracking-wider transition-all uppercase flex items-center gap-1 ${
-                      isFrameAi
-                        ? 'bg-[#FF3B2F]/20 text-[#FF5547] border border-[#FF3B2F]/60 px-2 py-0.5 rounded-full hover:bg-[#FF3B2F] hover:text-white shadow-[0_0_10px_rgba(255,59,47,0.4)] hover:shadow-[0_0_18px_rgba(255,59,47,0.7)] hover:scale-105'
-                        : isActive 
-                        ? 'text-[#FF3B2F]'
-                        : 'text-white/90 hover:text-[#FF3B2F]'
-                    }`}
-                  >
-                    {isFrameAi && <Sparkles size={11} className="text-[#FF5547] animate-pulse drop-shadow-[0_0_8px_rgba(255,59,47,0.9)]" />}
-                    <span>{link.name}</span>
-                  </Link>
-                </motion.div>
+                  {link.name}
+                </Link>
               );
             })}
-            
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+
+            <Link
+              to="/contact"
+              className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider inline-flex items-center gap-1 whitespace-nowrap transition-all duration-200 shrink-0 ${
+                pageTheme === 'orange'
+                  ? 'bg-[#0B0B0B] text-white hover:bg-white hover:text-[#0B0B0B] shadow-[2px_2px_0px_#FFF]'
+                  : pageTheme === 'white'
+                  ? 'bg-[#FF3131] text-white hover:bg-[#0B0B0B] shadow-[2px_2px_0px_#0B0B0B]'
+                  : 'bg-[#FF3131] text-white hover:bg-white hover:text-[#0B0B0B] shadow-[2px_2px_0px_#FFF]'
+              }`}
             >
-              <Link
-                to="/contact"
-                className="px-3 lg:px-3.5 py-1.5 rounded-lg text-[10px] md:text-[10.5px] lg:text-[11px] font-black uppercase tracking-wider flex items-center gap-1 transition-all duration-300 bg-[#FF3B2F] text-white hover:bg-[#E02D21] hover:scale-105 shadow-[2px_2px_0px_#FFF]"
-              >
-                <span>LETS TALK</span>
-                <ArrowUpRight size={12} className="stroke-[3]" />
-              </Link>
-            </motion.div>
+              <span>LET'S TALK</span>
+              <ArrowUpRight size={12} className="stroke-[3]" />
+            </Link>
           </div>
 
-          {/* Mobile Toggle Button (White circular button with Orange hamburger lines) */}
+          {/* Mobile Toggle Button (Mobile UI unchanged) */}
           <button
-            className="md:hidden w-9 h-9 rounded-full bg-white text-[#FF3B2F] flex items-center justify-center transition-all active:scale-90 shadow-md border border-white/20"
+            className={`md:hidden group relative w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 ${
+              isMobileHomeTop
+                ? 'bg-[#FF3131] text-white hover:scale-105'
+                : pageTheme === 'white'
+                ? 'bg-white text-[#FF3131] border border-black/15'
+                : pageTheme === 'orange'
+                ? 'bg-white text-[#FF3131] border border-black/20'
+                : 'bg-white text-[#FF3131] border border-white/20'
+            }`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle Navigation Menu"
           >
-            {isMobileMenuOpen ? <X size={18} className="text-[#FF3B2F] stroke-[2.5]" /> : <Menu size={18} className="text-[#FF3B2F] stroke-[2.5]" />}
+            {isMobileHomeTop && (
+              <span className="absolute inset-0 rounded-full bg-[#FF3131]/25 scale-100 group-hover:scale-125 transition-transform duration-300 pointer-events-none" />
+            )}
+            {isMobileMenuOpen ? (
+              <X size={18} className="relative z-10 stroke-[2.5]" />
+            ) : isMobileHomeTop ? (
+              <svg
+                viewBox="0 0 16 16"
+                className="relative z-10 w-3.5 h-3.5 text-white"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="2" y="2" width="4.5" height="4.5" rx="1.2" />
+                <rect x="9.5" y="2" width="4.5" height="4.5" rx="1.2" />
+                <rect x="2" y="9.5" width="4.5" height="4.5" rx="1.2" />
+                <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1.2" />
+              </svg>
+            ) : (
+              <Menu size={18} className="relative z-10 stroke-[2.5]" />
+            )}
           </button>
         </div>
       </nav>
@@ -132,7 +276,9 @@ export default function Navbar() {
             <div className="flex items-center justify-between pb-6 border-b border-white/10">
               <div className="text-lg font-display font-black tracking-tight text-white uppercase flex items-center gap-1.5">
                 <span className="bg-[#FF3B2F] text-white px-2 py-0.5 rounded text-xs font-black">F2B</span>
-                <span>FRAME<span className="text-[#FF3B2F]">2</span>BYTE</span>
+                <span>
+                  FRAME<span className="text-[#FF3B2F]">2</span>BYTE
+                </span>
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -153,10 +299,8 @@ export default function Navbar() {
                 { name: 'HOME', href: '/' },
                 { name: 'WORK', href: '/works' },
                 { name: 'SERVICES', href: '/services' },
-                { name: 'CLIPPING', href: '/clipping' },
-                { name: 'PLANS', href: '/plans' },
-                { name: 'FRAMEAI', href: '/frameai' },
-                { name: 'LETS TALK', href: '/contact' },
+                { name: 'FRAME.AI', href: '/frameai' },
+                { name: "LET'S TALK", href: '/contact' },
               ].map((link, idx) => (
                 <motion.div
                   key={link.name}
@@ -208,4 +352,3 @@ export default function Navbar() {
     </>
   );
 }
-

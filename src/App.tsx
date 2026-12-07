@@ -12,8 +12,7 @@ import Home from './pages/Home';
 import PortfolioPage from './pages/PortfolioPage';
 import ContactPage from './pages/ContactPage';
 import ServicesPage from './pages/ServicesPage';
-import PlansPage from './pages/PlansPage';
-import ClippingPage from './pages/ClippingPage';
+import ServiceCategoryPage from './pages/ServiceCategoryPage';
 import FrameAiPage from './pages/FrameAiPage';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean, error: Error | null }> {
@@ -81,11 +80,21 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/portfolio" element={<PortfolioPage />} />
                 <Route path="/works" element={<PortfolioPage />} />
-                <Route path="/clipping" element={<ClippingPage />} />
                 <Route path="/frameai" element={<FrameAiPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/services" element={<ServicesPage />} />
-                <Route path="/plans" element={<PlansPage />} />
+                <Route
+                  path="/services/graphic-design"
+                  element={<ServiceCategoryPage categoryId="graphic-design" />}
+                />
+                <Route
+                  path="/services/reels"
+                  element={<ServiceCategoryPage categoryId="reels-video" />}
+                />
+                <Route
+                  path="/services/additional-identity"
+                  element={<ServiceCategoryPage categoryId="creative-services" />}
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>

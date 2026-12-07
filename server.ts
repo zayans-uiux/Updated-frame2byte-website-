@@ -1,6 +1,9 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
+import multer from 'multer';
+import Database from 'better-sqlite3';
 import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
@@ -8,9 +11,14 @@ import {
   generateStructuredDiagnostic,
   parseInstagramInput,
   verifyAccountConsistency,
-  createVerifiedDataObject,
 } from './src/utils/instagramDiagnosticEngine';
 import { VerifiedInstagramData } from './src/types/instagramAudit';
+import {
+  SERVICES_CATALOG,
+  Currency,
+  getUnitPrice,
+  roundEstimatedTotal,
+} from './src/data/servicesData';
 
 dotenv.config();
 
@@ -253,6 +261,292 @@ Instructions:
     }
   });
 
+  // ==================== FRAME.MAKE ENQUIRY PERSISTENCE & UPLOAD ====================
+  const dataDir = path.resolve(process.cwd(), 'data');
+  const uploadsBaseDir = path.resolve(dataDir, 'uploads');
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+  if (!fs.existsSync(uploadsBaseDir)) {
+    fs.mkdirSync(uploadsBaseDir, { recursive: true });
+  }
+
+  const db = new Database(path.join(dataDir, 'enquiries.db'));
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS frame_make_enquiries (
+      id TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      full_name TEXT NOT NULL,
+      business_name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      whatsapp TEXT NOT NULL,
+      preferred_deadline TEXT,
+      project_description TEXT NOT NULL,
+      currency TEXT NOT NULL,
+      subtotal INTEGER NOT NULL,
+      estimated_total INTEGER NOT NULL,
+      has_variable_pricing INTEGER NOT NULL,
+      selected_categories TEXT NOT NULL,
+      selected_services TEXT NOT NULL,
+      project_answers TEXT NOT NULL,
+      uploaded_files TEXT NOT NULL,
+      webhook_delivered INTEGER NOT NULL DEFAULT 0
+    )
+  `);
+
+  const ALLOWED_UPLOAD_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.mp4', '.mov']);
+  const ALLOWED_UPLOAD_MIMES = new Set([
+    'image/png',
+    'image/jpeg',
+    'image/webp',
+    'application/pdf',
+    'video/mp4',
+    'video/quicktime',
+  ]);
+
+  const uploadMiddleware = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      files: 5,
+      fileSize: 5 * 1024 * 1024, // 5 MB per file
+    },
+    fileFilter: (_req, file, cb) => {
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      if (!ALLOWED_UPLOAD_EXTS.has(ext) || !ALLOWED_UPLOAD_MIMES.has(file.mimetype)) {
+        return cb(new Error('Unsupported file type. Allowed: PNG, JPG, WEBP, PDF, MP4, MOV.'));
+      }
+      cb(null, true);
+    },
+  });
+
+  app.post('/api/frame-make/enquiries', (req, res) => {
+    uploadMiddleware.array('assets', 5)(req, res, async (uploadErr) => {
+      if (uploadErr) {
+        return res.status(400).json({
+          ok: false,
+          error: uploadErr instanceof Error ? uploadErr.message : 'File upload failed.',
+        });
+      }
+
+      try {
+        const rawPayload = req.body?.payload;
+        if (!rawPayload || typeof rawPayload !== 'string') {
+          return res.status(400).json({ ok: false, error: 'Missing enquiry payload.' });
+        }
+
+        const parsed = JSON.parse(rawPayload);
+        const contact = parsed?.contact || {};
+        const fullName = typeof contact.fullName === 'string' ? contact.fullName.trim().slice(0, 120) : '';
+        const businessName =
+          typeof contact.businessName === 'string' ? contact.businessName.trim().slice(0, 120) : '';
+        const email = typeof contact.email === 'string' ? contact.email.trim().slice(0, 160) : '';
+        const whatsapp = typeof contact.whatsapp === 'string' ? contact.whatsapp.trim().slice(0, 40) : '';
+        const preferredDeadline =
+          typeof contact.preferredDeadline === 'string'
+            ? contact.preferredDeadline.trim().slice(0, 120)
+            : '';
+        const projectDescription =
+          typeof contact.projectDescription === 'string'
+            ? contact.projectDescription.trim().slice(0, 4000)
+            : '';
+
+        if (!fullName || !businessName || !email || !whatsapp || !projectDescription) {
+          return res.status(400).json({
+            ok: false,
+            error: 'All required contact and project description fields must be completed.',
+          });
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return res.status(400).json({ ok: false, error: 'Please provide a valid email address.' });
+        }
+
+        const currency: Currency = parsed?.currency === 'USD' ? 'USD' : 'INR';
+        const rawServices = Array.isArray(parsed?.selectedServices) ? parsed.selectedServices : [];
+        if (rawServices.length === 0) {
+          return res.status(400).json({ ok: false, error: 'At least one service must be selected.' });
+        }
+
+        // Recompute prices strictly from authoritative catalog
+        const verifiedServices: {
+          id: string;
+          name: string;
+          categoryId: string;
+          quantity: number;
+          unitPrice: number;
+          lineTotal: number;
+          isVariable: boolean;
+        }[] = [];
+
+        for (const item of rawServices) {
+          const catalogItem = SERVICES_CATALOG.find((s) => s.id === item?.id);
+          if (!catalogItem) continue;
+          const qty = Math.max(1, Math.min(99, Math.floor(Number(item?.quantity) || 0)));
+          const unitPrice = getUnitPrice(catalogItem, currency);
+          verifiedServices.push({
+            id: catalogItem.id,
+            name: catalogItem.name,
+            categoryId: catalogItem.categoryId,
+            quantity: qty,
+            unitPrice,
+            lineTotal: unitPrice * qty,
+            isVariable: Boolean(catalogItem.isVariable),
+          });
+        }
+
+        if (verifiedServices.length === 0) {
+          return res.status(400).json({ ok: false, error: 'No valid services found in selection.' });
+        }
+
+        const subtotal = verifiedServices.reduce((acc, s) => acc + s.lineTotal, 0);
+        const estimatedTotal = roundEstimatedTotal(subtotal, currency);
+        const hasVariablePricing = verifiedServices.some((s) => s.isVariable);
+        const selectedCategories = Array.from(new Set(verifiedServices.map((s) => s.categoryId)));
+
+        const enquiryId = `F2B-${new Date().getFullYear()}-${crypto
+          .randomBytes(3)
+          .toString('hex')
+          .toUpperCase()}`;
+        const createdAt = new Date().toISOString();
+
+        // Save uploaded assets safely with UUID names inside confined directory
+        const files = (req.files as Express.Multer.File[]) || [];
+        const savedFiles: { originalName: string; storedName: string; size: number; mime: string }[] = [];
+
+        if (files.length > 0) {
+          const enquiryUploadDir = path.resolve(uploadsBaseDir, enquiryId);
+          if (!enquiryUploadDir.startsWith(uploadsBaseDir + path.sep)) {
+            return res.status(400).json({ ok: false, error: 'Invalid upload directory path.' });
+          }
+          fs.mkdirSync(enquiryUploadDir, { recursive: true });
+
+          for (const file of files) {
+            const safeExt = path.extname(file.originalname || '').toLowerCase();
+            if (!ALLOWED_UPLOAD_EXTS.has(safeExt)) continue;
+            const storedName = `${crypto.randomUUID()}${safeExt}`;
+            const targetPath = path.resolve(enquiryUploadDir, storedName);
+            if (!targetPath.startsWith(enquiryUploadDir + path.sep)) continue;
+            fs.writeFileSync(targetPath, file.buffer);
+            savedFiles.push({
+              originalName: (file.originalname || 'asset').slice(0, 120),
+              storedName,
+              size: file.size,
+              mime: file.mimetype,
+            });
+          }
+        }
+
+        const projectAnswers =
+          parsed?.projectAnswers && typeof parsed.projectAnswers === 'object'
+            ? parsed.projectAnswers
+            : {};
+
+        // Optional external webhook delivery
+        let webhookDelivered = false;
+        const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
+        if (webhookUrl && /^https?:\/\//i.test(webhookUrl)) {
+          try {
+            const webhookRes = await fetch(webhookUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                enquiryId,
+                createdAt,
+                currency,
+                subtotal,
+                estimatedTotal,
+                hasVariablePricing,
+                selectedCategories,
+                selectedServices: verifiedServices,
+                projectAnswers,
+                contact: {
+                  fullName,
+                  businessName,
+                  email,
+                  whatsapp,
+                  preferredDeadline,
+                  projectDescription,
+                },
+                uploadedFiles: savedFiles.map((f) => ({
+                  name: f.originalName,
+                  size: f.size,
+                })),
+              }),
+              signal: AbortSignal.timeout(4000),
+            });
+            webhookDelivered = webhookRes.ok;
+          } catch {
+            webhookDelivered = false;
+          }
+        }
+
+        // Persist enquiry in SQLite using parameterized query
+        const insertStmt = db.prepare(`
+          INSERT INTO frame_make_enquiries (
+            id, created_at, full_name, business_name, email, whatsapp,
+            preferred_deadline, project_description, currency, subtotal,
+            estimated_total, has_variable_pricing, selected_categories,
+            selected_services, project_answers, uploaded_files, webhook_delivered
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+
+        insertStmt.run(
+          enquiryId,
+          createdAt,
+          fullName,
+          businessName,
+          email,
+          whatsapp,
+          preferredDeadline,
+          projectDescription,
+          currency,
+          subtotal,
+          estimatedTotal,
+          hasVariablePricing ? 1 : 0,
+          JSON.stringify(selectedCategories),
+          JSON.stringify(verifiedServices),
+          JSON.stringify(projectAnswers),
+          JSON.stringify(savedFiles),
+          webhookDelivered ? 1 : 0
+        );
+
+        // Append compact log record
+        const logSummary = `[${createdAt}] FRAME_MAKE_ENQUIRY ${enquiryId} brand="${businessName}" currency=${currency} subtotal=${subtotal} estTotal=${estimatedTotal} services=${verifiedServices
+          .map((s) => `${s.id}x${s.quantity}`)
+          .join(',')} files=${savedFiles.length} webhook=${webhookDelivered}`;
+        console.log(logSummary);
+        try {
+          const logDir = path.join(process.cwd(), 'logs');
+          if (!fs.existsSync(logDir)) {
+            fs.mkdirSync(logDir, { recursive: true });
+          }
+          fs.appendFileSync(path.join(logDir, 'frame-make-enquiries.log'), logSummary + '\n', 'utf8');
+        } catch {
+          // Ignore log file errors
+        }
+
+        return res.status(201).json({
+          ok: true,
+          enquiryId,
+          currency,
+          subtotal,
+          estimatedTotal,
+          hasVariablePricing,
+          webhookDelivered,
+          message: webhookDelivered
+            ? 'Your custom project brief has been saved and forwarded to the Frame2Byte team.'
+            : 'Your custom project brief and files have been saved to the Frame2Byte server.',
+        });
+      } catch (err) {
+        console.error('Frame.Make enquiry error:', err instanceof Error ? err.message : String(err));
+        return res.status(400).json({
+          ok: false,
+          error: 'Could not process your project enquiry. Please verify all fields and try again.',
+        });
+      }
+    });
+  });
+
   // Lightweight private activity log for Frame.AI
   app.post('/api/analytics/frame-ai', (req, res) => {
     try {
@@ -314,11 +608,53 @@ Instructions:
 
   // Vite middleware in dev; static dist in production
   if (process.env.NODE_ENV !== 'production') {
+    // Provide a WebSocket-free /@vite/client shim when HMR is disabled so CSS updates still work with zero WebSocket console errors
+    app.get('/@vite/client', (_req, res) => {
+      res.status(200).set({ 'Content-Type': 'application/javascript' }).send(`
+const sheetsMap = new Map();
+export function updateStyle(id, content) {
+  let style = sheetsMap.get(id);
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('type', 'text/css');
+    style.setAttribute('data-vite-dev-id', id);
+    style.textContent = content;
+    document.head.appendChild(style);
+    sheetsMap.set(id, style);
+  } else {
+    style.textContent = content;
+  }
+}
+export function removeStyle(id) {
+  const style = sheetsMap.get(id);
+  if (style) {
+    document.head.removeChild(style);
+    sheetsMap.delete(id);
+  }
+}
+export function createHotContext() {
+  return {
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+    data: {},
+  };
+}
+export function injectQuery(url) { return url; }
+export class ErrorOverlay extends HTMLElement {}
+`);
+    });
+
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
         hmr: false,
-        ws: false,
       },
       appType: 'spa',
     });
