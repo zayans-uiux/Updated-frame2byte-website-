@@ -4,7 +4,6 @@ import fs from 'fs';
 import crypto from 'crypto';
 import multer from 'multer';
 import Database from 'better-sqlite3';
-import { createServer as createViteServer } from 'vite';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import {
@@ -651,6 +650,7 @@ export class ErrorOverlay extends HTMLElement {}
 `);
     });
 
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,

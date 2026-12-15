@@ -4,10 +4,10 @@ import {
   ArrowUpRight,
   Mail,
   Instagram,
+  Linkedin,
   MessageCircle,
   Copy,
   Check,
-  Clock,
   X,
 } from 'lucide-react';
 
@@ -15,30 +15,39 @@ interface CTAProps {
   theme?: 'orange' | 'white';
 }
 
-type ContactChannel = 'whatsapp' | 'instagram' | 'email' | null;
-
 export default function CTA({ theme = 'orange' }: CTAProps) {
-  const [copiedKey, setCopiedKey] = useState<'phone' | 'email' | 'handle' | null>(null);
-  const [activePopup, setActivePopup] = useState<ContactChannel>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isEmailPopupOpen, setIsEmailPopupOpen] = useState(false);
 
-  const EMAIL_ADDRESS = 'zayanstoodinbuisness@gmail.com';
-  const rawSubject = 'Frame2Byte Website Inquiry';
-  const rawBody = `Hi Frame2Byte,\n\nI'm interested in your services.\n\nWebsite:\n---\n\nBusiness:\n---\n\nMessage:\n---`;
+  const EMAIL_ADDRESS = 'frame2bytestudio@gmail.com';
+  const rawSubject = 'Interested in Working with Frame2Byte';
+  const rawBody = [
+    'Hi Frame2Byte Team,',
+    '',
+    "I came across your website and I'm interested in exploring your services for my business.",
+    '',
+    'Here are my details:',
+    '',
+    'Name:',
+    'Business Name:',
+    'Business Website:',
+    'Contact Number:',
+    '',
+    'Looking forward to hearing from you.',
+    '',
+    'Regards,',
+    '[Your Name]',
+  ].join('\r\n');
 
-  const GMAIL_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-    EMAIL_ADDRESS
-  )}&su=${encodeURIComponent(rawSubject)}&body=${encodeURIComponent(rawBody)}`;
   const MAILTO_LINK = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent(
     rawSubject
   )}&body=${encodeURIComponent(rawBody)}`;
-  const WHATSAPP_URL =
-    'https://wa.me/918268278786?text=Hi%20Frame2Byte%2C%20I%20am%20interested%20in%20your%20services.';
-  const PHONE_NUMBER = '+91 8268278786';
-  const INSTAGRAM_URL = 'https://instagram.com/frame2byte';
-  const INSTAGRAM_DM_URL = 'https://ig.me/m/frame2byte';
+
+  const LINKEDIN_URL = 'https://www.linkedin.com/in/shaikh-zayan';
+  const LINKEDIN_DISPLAY = 'linkedin.com/in/shaikh-zayan';
 
   useEffect(() => {
-    if (activePopup) {
+    if (isEmailPopupOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -46,261 +55,202 @@ export default function CTA({ theme = 'orange' }: CTAProps) {
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [activePopup]);
+  }, [isEmailPopupOpen]);
 
-  const handleCopy = (key: 'phone' | 'email' | 'handle', value: string) => {
-    navigator.clipboard.writeText(value);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2200);
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(EMAIL_ADDRESS);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2200);
   };
 
   const isOrange = theme === 'orange';
 
-  const contactSteps = [
-    {
-      num: '01',
-      title: 'Choose Channel',
-      desc: 'Pick WhatsApp for speed, Instagram DM for briefs, or Email for proposals.',
-    },
-    {
-      num: '02',
-      title: 'Share Goals',
-      desc: 'Tell us your niche, target audience, and current growth bottleneck.',
-    },
-    {
-      num: '03',
-      title: 'Strategy Plan',
-      desc: 'We map out custom hook formulas, visual systems, and delivery schedules.',
-    },
-    {
-      num: '04',
-      title: 'Build & Scale',
-      desc: 'Lock in your production queue and launch high-retention creative assets.',
-    },
-  ];
-
   return (
     <section
       id="contact"
-      className={`flex-1 flex flex-col py-10 sm:py-12 relative overflow-hidden scroll-mt-16 ${
+      className={`flex-1 flex flex-col justify-center py-8 sm:py-12 lg:py-14 relative overflow-x-hidden scroll-mt-16 ${
         isOrange ? 'bg-[#FF3131] text-black' : 'bg-white text-black'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 w-full">
-        {/* Mobile order: 1. Heading -> 2. Contact Cards -> 3. Steps. Desktop: 50/50 split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Clean 2-column layout: Heading on Left, 4 Contact Cards (2x2) on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* 1. HEADING BLOCK */}
-          <div className="order-1 lg:col-span-6 lg:col-start-1 lg:row-start-1">
-            <div className="inline-flex items-center gap-1.5 bg-black text-white px-3 py-0.5 rounded-full text-[10px] font-mono font-black tracking-widest uppercase mb-2.5">
-              <span>LET'S TALK</span>
+          <div className="lg:col-span-6 min-w-0">
+            <div className="inline-flex items-center gap-1.5 bg-black text-white px-3.5 py-1 rounded-full text-[10px] font-mono font-black tracking-widest uppercase mb-3">
+              <span>LET&apos;S TALK</span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-display font-black tracking-tight uppercase leading-[0.95] text-black mb-2.5">
-              LET'S BUILD <br />
+            <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-display font-black tracking-tight uppercase leading-[0.94] text-black mb-3.5">
+              LET&apos;S BUILD <br />
               <span
                 className={
                   isOrange
-                    ? 'text-white drop-shadow-[0_3px_6px_rgba(0,0,0,0.3)]'
+                    ? 'text-white drop-shadow-[0_3px_6px_rgba(0,0,0,0.28)]'
                     : 'text-[#FF3131]'
                 }
               >
-                SOMETHING GREAT.
+                SOMETHING <br />
+                GREAT.
               </span>
             </h2>
 
-            <p className="text-xs sm:text-sm font-semibold text-black/80 leading-relaxed max-w-lg">
-              Have a project, idea, or collaboration in mind? Talk directly with our creative lead. We respond rapidly and cut through the noise.
+            <p
+              className={`text-xs sm:text-sm font-semibold leading-relaxed max-w-lg ${
+                isOrange ? 'text-black/85' : 'text-black/75'
+              }`}
+            >
+              Have a project, idea, or collaboration in mind? Reach our studio directly via Email or LinkedIn. We respond rapidly and cut through the noise.
             </p>
           </div>
 
-          {/* 2. CONTACT OPTIONS (Appears right below heading on mobile; right column on desktop) */}
-          <div className="order-2 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:row-span-2 flex flex-col justify-between gap-3.5 h-full">
-            {/* WHATSAPP CARD */}
+          {/* 2. FOUR EQUAL-PROPORTION CONTACT CARDS — STRICT ORDER: 1) Email 2) LinkedIn 3) WhatsApp 4) Instagram */}
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full min-w-0">
+            {/* 1) EMAIL US */}
             <div
-              onClick={() => setActivePopup('whatsapp')}
-              className="flex-1 bg-white text-black border-2 border-black rounded-2xl p-5 shadow-[5px_5px_0px_#0B0B0B] cursor-pointer hover:-translate-y-0.5 transition-all flex flex-col justify-between"
+              onClick={() => setIsEmailPopupOpen(true)}
+              className="min-w-0 bg-white text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between cursor-pointer hover:-translate-y-0.5 transition-all"
             >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <span className="px-2.5 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase tracking-wider rounded-full">
-                    DIRECT CHAT
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded shrink-0">
+                    01 · EMAIL
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-[#FF3131]">
-                    FASTEST RESPONSE ↗
+                  <span className="text-[9px] font-mono font-bold text-[#FF3131] uppercase shrink-0">
+                    24H SLA
                   </span>
                 </div>
+                <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
+                  <Mail size={15} className="text-[#FF3131] shrink-0" />
+                  <span>EMAIL US</span>
+                </h3>
+                <p className="text-xs font-medium text-black/75 leading-snug mb-2">
+                  Official studio inbox for project proposals and campaign decks.
+                </p>
+                <div className="text-[10px] font-mono font-bold text-black/80 bg-neutral-100 border border-black/10 px-2 py-1 rounded truncate mb-3">
+                  {EMAIL_ADDRESS}
+                </div>
+              </div>
 
-                <div className="flex items-center gap-2.5 mb-1.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#FF3131] text-white flex items-center justify-center shrink-0">
-                    <MessageCircle size={16} />
-                  </div>
-                  <h3 className="text-lg sm:text-xl font-display font-black uppercase tracking-tight text-black">
-                    WHATSAPP
-                  </h3>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsEmailPopupOpen(true);
+                }}
+                className="w-full py-2.5 bg-[#FF3131] hover:bg-[#0B0B0B] text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 border-2 border-black shadow-[2px_2px_0px_#000] transition-colors cursor-pointer"
+              >
+                <span>EMAIL OPTIONS</span>
+                <ArrowUpRight size={13} className="stroke-[3]" />
+              </button>
+            </div>
+
+            {/* 2) LINKEDIN — Direct link, no popup */}
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-w-0 bg-white text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between cursor-pointer hover:-translate-y-0.5 transition-all group"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded shrink-0">
+                    02 · LINKEDIN
+                  </span>
+                  <span className="text-[9px] font-mono font-bold text-[#FF3131] uppercase shrink-0">
+                    ACTIVE ↗
+                  </span>
                 </div>
-                <p className="text-xs font-medium text-black/75 leading-snug mb-3">
-                  Chat directly with our creative lead for timelines, pricing, and custom scopes.
+                <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
+                  <Linkedin size={15} className="text-[#FF3131] shrink-0" />
+                  <span>LINKEDIN</span>
+                </h3>
+                <p className="text-xs font-medium text-black/75 leading-snug mb-2">
+                  Connect directly with founder Zayan Shaikh for brand partnerships.
+                </p>
+                <div className="text-[10px] font-mono font-bold text-black/80 bg-neutral-100 border border-black/10 px-2 py-1 rounded truncate mb-3">
+                  {LINKEDIN_DISPLAY}
+                </div>
+              </div>
+
+              <span className="w-full py-2.5 bg-black group-hover:bg-[#FF3131] text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors">
+                <span>TAKE ME TO LINKEDIN</span>
+                <ArrowUpRight size={13} className="stroke-[3]" />
+              </span>
+            </a>
+
+            {/* 3) WHATSAPP — Currently unavailable, non-interactive (no popup) */}
+            <div className="min-w-0 bg-neutral-50 text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between select-none">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded shrink-0">
+                    03 · WHATSAPP
+                  </span>
+                  <span className="text-[9px] font-mono font-bold text-black/55 uppercase truncate">
+                    UNAVAILABLE
+                  </span>
+                </div>
+                <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
+                  <MessageCircle size={15} className="text-black/60 shrink-0" />
+                  <span>WHATSAPP</span>
+                </h3>
+                <p className="text-xs font-medium text-black/70 leading-snug mb-3">
+                  Direct messaging for quick scoping and turnaround inquiries.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-3 border-t border-black/10">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActivePopup('whatsapp');
-                  }}
-                  className="flex-1 py-2.5 px-4 bg-[#FF3131] hover:bg-[#D92323] text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer"
-                >
-                  <span>OPEN WHATSAPP OPTIONS</span>
-                  <ArrowUpRight size={14} className="stroke-[3]" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCopy('phone', PHONE_NUMBER);
-                  }}
-                  className="py-2.5 px-3.5 bg-neutral-100 hover:bg-neutral-200 text-black rounded-xl font-mono text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-2 border-black cursor-pointer"
-                >
-                  {copiedKey === 'phone' ? (
-                    <>
-                      <Check size={12} className="stroke-[3] text-[#FF3131]" />
-                      <span>COPIED</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} />
-                      <span>{PHONE_NUMBER}</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="w-full py-2.5 bg-black/10 text-black/60 border border-black/20 rounded-xl font-display font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed"
+              >
+                <span>CURRENTLY UNAVAILABLE</span>
+              </button>
             </div>
 
-            {/* BOTTOM TWO CARDS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* INSTAGRAM DM */}
-              <div
-                onClick={() => setActivePopup('instagram')}
-                className="bg-white text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between cursor-pointer hover:-translate-y-0.5 transition-all"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded">
-                      INSTAGRAM DM
-                    </span>
-                    <span className="text-[10px] font-mono font-bold text-black/60">
-                      @frame2byte
-                    </span>
-                  </div>
-                  <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
-                    <Instagram size={15} className="text-[#FF3131]" />
-                    <span>INSTAGRAM</span>
-                  </h3>
-                  <p className="text-xs font-medium text-black/75 leading-snug mb-3">
-                    Direct message us for creative briefs and collaborations.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActivePopup('instagram');
-                  }}
-                  className="w-full py-2.5 bg-black hover:bg-[#FF3131] text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <span>MESSAGE @FRAME2BYTE</span>
-                  <ArrowUpRight size={13} className="stroke-[3]" />
-                </button>
-              </div>
-
-              {/* EMAIL INQUIRY */}
-              <div
-                onClick={() => setActivePopup('email')}
-                className="bg-white text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between cursor-pointer hover:-translate-y-0.5 transition-all"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded">
-                      EMAIL INQUIRY
-                    </span>
-                    <span className="text-[9px] font-mono font-bold text-[#FF3131]">
-                      24H SLA
-                    </span>
-                  </div>
-                  <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
-                    <Mail size={15} className="text-[#FF3131]" />
-                    <span>EMAIL US</span>
-                  </h3>
-                  <p className="text-xs font-medium text-black/75 leading-snug mb-1.5">
-                    Ideal for formal project proposals and campaign decks.
-                  </p>
-                  <div className="text-[10px] font-mono font-bold text-black/70 bg-neutral-100 border border-black/10 px-2 py-1 rounded truncate mb-3">
-                    {EMAIL_ADDRESS}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActivePopup('email');
-                  }}
-                  className="w-full py-2.5 bg-black hover:bg-[#FF3131] text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <span>EMAIL OPTIONS</span>
-                  <ArrowUpRight size={13} className="stroke-[3]" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. WORKFLOW STEPS + RESPONSE TIME (Strictly AFTER contact cards on mobile; left bottom on desktop) */}
-          <div className="order-3 lg:col-span-6 lg:col-start-1 lg:row-start-2 flex flex-col justify-between">
-            <div className="space-y-2">
-              {contactSteps.map((step) => (
-                <div
-                  key={step.num}
-                  className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border-2 border-black ${
-                    isOrange
-                      ? 'bg-white shadow-[3px_3px_0px_#0B0B0B]'
-                      : 'bg-neutral-50 shadow-[3px_3px_0px_#0B0B0B]'
-                  }`}
-                >
-                  <span className="text-[10px] font-mono font-black bg-black text-[#FF3131] px-2 py-0.5 rounded shrink-0">
-                    {step.num}
+            {/* 4) INSTAGRAM — Currently unavailable, non-interactive (no popup) */}
+            <div className="min-w-0 bg-neutral-50 text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between select-none">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded shrink-0">
+                    04 · INSTAGRAM
                   </span>
-                  <div className="min-w-0">
-                    <h3 className="text-xs font-display font-black uppercase text-black leading-none mb-0.5">
-                      {step.title}
-                    </h3>
-                    <p className="text-[11px] font-medium text-black/75 leading-tight">
-                      {step.desc}
-                    </p>
-                  </div>
+                  <span className="text-[9px] font-mono font-bold text-black/55 uppercase truncate">
+                    UNAVAILABLE
+                  </span>
                 </div>
-              ))}
-            </div>
+                <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
+                  <Instagram size={15} className="text-black/60 shrink-0" />
+                  <span>INSTAGRAM</span>
+                </h3>
+                <p className="text-xs font-medium text-black/70 leading-snug mb-3">
+                  Creative reels showcase &amp; direct inbox (@frame2byte).
+                </p>
+              </div>
 
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold text-black bg-white border-2 border-black px-3 py-1.5 rounded-full shadow-[2px_2px_0px_#000] w-fit mt-4">
-              <Clock size={13} className="text-[#FF3131]" />
-              <span>Typical response time: under 15 minutes</span>
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="w-full py-2.5 bg-black/10 text-black/60 border border-black/20 rounded-xl font-display font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed"
+              >
+                <span>CURRENTLY UNAVAILABLE</span>
+              </button>
             </div>
           </div>
+
         </div>
       </div>
 
-      {/* ================= CONTACT POPUP (ORANGE/RED #FF3131 + BLACK THEME) ================= */}
+      {/* ================= EMAIL POPUP ONLY (2 BUTTONS: COMPOSE IN GMAIL + COPY EMAIL ADDRESS) ================= */}
       <AnimatePresence>
-        {activePopup && (
+        {isEmailPopupOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setActivePopup(null)}
+            onClick={() => setIsEmailPopupOpen(false)}
             className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           >
             <motion.div
@@ -316,15 +266,13 @@ export default function CTA({ theme = 'orange' }: CTAProps) {
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#FF3131]" />
                   <span className="text-xs font-display font-black uppercase tracking-wider">
-                    {activePopup === 'whatsapp' && 'WHATSAPP DIRECT'}
-                    {activePopup === 'instagram' && 'INSTAGRAM DM'}
-                    {activePopup === 'email' && 'EMAIL PROPOSAL'}
+                    EMAIL PROPOSAL
                   </span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActivePopup(null)}
-                  aria-label="Close contact popup"
+                  onClick={() => setIsEmailPopupOpen(false)}
+                  aria-label="Close email popup"
                   className="w-7 h-7 rounded-full bg-[#FF3131] text-white flex items-center justify-center cursor-pointer"
                 >
                   <X size={14} />
@@ -333,119 +281,35 @@ export default function CTA({ theme = 'orange' }: CTAProps) {
 
               {/* Popup Content */}
               <div className="p-5 space-y-4">
-                {activePopup === 'whatsapp' && (
-                  <>
-                    <div>
-                      <h3 className="text-xl font-display font-black uppercase text-black mb-1">
-                        CHAT ON WHATSAPP
-                      </h3>
-                      <p className="text-xs font-bold text-black/85 leading-relaxed">
-                        Message our creative team directly at <span className="font-mono font-black">{PHONE_NUMBER}</span> for rapid scoping and availability.
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <a
-                        href={WHATSAPP_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-3 px-4 bg-[#0B0B0B] hover:bg-neutral-900 text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[3px_3px_0px_#FFF]"
-                      >
-                        <MessageCircle size={15} className="text-[#FF3131]" />
-                        <span>OPEN WHATSAPP CHAT</span>
-                        <ArrowUpRight size={14} className="stroke-[3]" />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy('phone', PHONE_NUMBER)}
-                        className="w-full py-2.5 px-4 bg-black/15 hover:bg-black/25 text-black border-2 border-black rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        {copiedKey === 'phone' ? <Check size={14} /> : <Copy size={14} />}
-                        <span>{copiedKey === 'phone' ? 'NUMBER COPIED' : `COPY ${PHONE_NUMBER}`}</span>
-                      </button>
-                    </div>
-                  </>
-                )}
+                <div>
+                  <h3 className="text-xl font-display font-black uppercase text-black mb-1">
+                    SEND AN EMAIL BRIEF
+                  </h3>
+                  <p className="text-xs font-bold text-black/85 leading-relaxed">
+                    Reach our official studio inbox at{' '}
+                    <span className="font-mono font-black break-all">{EMAIL_ADDRESS}</span> for briefs, proposals, and project inquiries.
+                  </p>
+                </div>
 
-                {activePopup === 'instagram' && (
-                  <>
-                    <div>
-                      <h3 className="text-xl font-display font-black uppercase text-black mb-1">
-                        CONNECT ON INSTAGRAM
-                      </h3>
-                      <p className="text-xs font-bold text-black/85 leading-relaxed">
-                        Send a DM to <span className="font-mono font-black">@frame2byte</span> or explore our latest studio reels and design pins.
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <a
-                        href={INSTAGRAM_DM_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-3 px-4 bg-[#0B0B0B] hover:bg-neutral-900 text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[3px_3px_0px_#FFF]"
-                      >
-                        <Instagram size={15} className="text-[#FF3131]" />
-                        <span>SEND INSTAGRAM DM</span>
-                        <ArrowUpRight size={14} className="stroke-[3]" />
-                      </a>
-                      <a
-                        href={INSTAGRAM_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-2.5 px-4 bg-black/15 hover:bg-black/25 text-black border-2 border-black rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-                      >
-                        <span>VIEW PROFILE (@FRAME2BYTE)</span>
-                        <ArrowUpRight size={14} />
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy('handle', '@frame2byte')}
-                        className="w-full py-2 px-4 bg-transparent hover:bg-black/10 text-black rounded-xl font-mono font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        {copiedKey === 'handle' ? <Check size={13} /> : <Copy size={13} />}
-                        <span>{copiedKey === 'handle' ? 'HANDLE COPIED' : 'COPY HANDLE'}</span>
-                      </button>
-                    </div>
-                  </>
-                )}
+                <div className="space-y-2.5">
+                  <a
+                    href={MAILTO_LINK}
+                    className="w-full py-3 px-4 bg-[#0B0B0B] hover:bg-neutral-900 text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[3px_3px_0px_#FFF] transition-colors"
+                  >
+                    <Mail size={15} className="text-[#FF3131]" />
+                    <span>COMPOSE IN GMAIL</span>
+                    <ArrowUpRight size={14} className="stroke-[3]" />
+                  </a>
 
-                {activePopup === 'email' && (
-                  <>
-                    <div>
-                      <h3 className="text-xl font-display font-black uppercase text-black mb-1">
-                        SEND AN EMAIL BRIEF
-                      </h3>
-                      <p className="text-xs font-bold text-black/85 leading-relaxed">
-                        Reach us at <span className="font-mono font-black break-all">{EMAIL_ADDRESS}</span> for detailed briefs and commercial proposals.
-                      </p>
-                    </div>
-                    <div className="space-y-2">
-                      <a
-                        href={GMAIL_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-3 px-4 bg-[#0B0B0B] hover:bg-neutral-900 text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[3px_3px_0px_#FFF]"
-                      >
-                        <Mail size={15} className="text-[#FF3131]" />
-                        <span>COMPOSE IN GMAIL</span>
-                        <ArrowUpRight size={14} className="stroke-[3]" />
-                      </a>
-                      <a
-                        href={MAILTO_LINK}
-                        className="w-full py-2.5 px-4 bg-black/15 hover:bg-black/25 text-black border-2 border-black rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2"
-                      >
-                        <span>OPEN DEFAULT MAIL APP</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy('email', EMAIL_ADDRESS)}
-                        className="w-full py-2 px-4 bg-transparent hover:bg-black/10 text-black rounded-xl font-mono font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        {copiedKey === 'email' ? <Check size={13} /> : <Copy size={13} />}
-                        <span>{copiedKey === 'email' ? 'EMAIL COPIED' : 'COPY EMAIL ADDRESS'}</span>
-                      </button>
-                    </div>
-                  </>
-                )}
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="w-full py-2.5 px-4 bg-black/15 hover:bg-black/25 text-black border-2 border-black rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{copiedEmail ? 'EMAIL COPIED' : 'COPY EMAIL ADDRESS'}</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>

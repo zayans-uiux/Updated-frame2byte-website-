@@ -31,23 +31,23 @@ export default function Hero() {
             }}
           />
 
-          {/* Subtle Ghosted Background Watermark */}
+          {/* Subtle Ghosted Background Watermark — fully visible across homepage */}
           <div
             aria-hidden="true"
-            className="absolute -top-6 left-1/2 -translate-x-1/2 pointer-events-none font-impact uppercase leading-[0.8] tracking-[-0.03em] text-black/[0.08] whitespace-nowrap -rotate-3"
-            style={{ fontSize: 'clamp(7rem, 22vw, 21rem)' }}
+            className="absolute top-6 lg:top-8 left-1/2 -translate-x-1/2 pointer-events-none font-display font-black uppercase leading-[0.85] tracking-[-0.04em] text-black/[0.075] whitespace-nowrap -rotate-2"
+            style={{ fontSize: 'clamp(3rem, 7.6vw, 7.4rem)' }}
           >
             FRAME2BYTE
           </div>
 
           {/* Top Row: Left Studio Credits & Right Stat Stack */}
-          <div className="relative z-10 w-full max-w-[1440px] mx-auto flex items-start justify-between gap-6">
+          <div className="relative z-10 w-full max-w-[1440px] mx-auto flex items-start justify-between gap-6 pt-1">
             {/* Top-Left Studio Mark */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="text-[11px] lg:text-xs font-mono font-bold uppercase tracking-wider text-white/90 leading-snug pt-2"
+              className="text-xs lg:text-[13px] font-display font-extrabold uppercase tracking-[-0.02em] text-white/95 leading-snug pt-1"
             >
               <div>FRAME2BYTE</div>
               <div>CREATIVE STUDIO</div>
@@ -58,19 +58,19 @@ export default function Hero() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.05 }}
-              className="flex flex-col items-start max-w-[380px] lg:max-w-[420px]"
+              className="flex flex-col items-start max-w-[460px] lg:max-w-[540px]"
             >
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {/* Views Stat */}
-                <div className="flex items-center gap-3 lg:gap-4">
-                  <div className="flex items-baseline font-impact uppercase tracking-tight leading-none text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.18)]">
-                    <span style={{ fontSize: 'clamp(2.6rem, 4.6vw, 4.25rem)' }}>
+                <div className="flex items-center gap-3.5 lg:gap-4">
+                  <div className="flex items-baseline font-display font-black uppercase tracking-[-0.04em] leading-[0.9] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.18)]">
+                    <span style={{ fontSize: 'clamp(2.75rem, 4.6vw, 4.15rem)' }}>
                       3+
                     </span>
                   </div>
 
-                  <div className="bg-[#0B0B0B] text-white px-3.5 py-1.5 rounded-xl border border-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
-                    <div className="text-[10px] lg:text-[11px] font-mono font-black uppercase leading-tight tracking-wider text-white">
+                  <div className="bg-[#0B0B0B] text-white px-4 py-2 rounded-xl border border-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
+                    <div className="text-[11px] lg:text-xs font-display font-extrabold uppercase leading-tight tracking-[-0.02em] text-white">
                       MILLION VIEWS <br />
                       GENERATED
                     </div>
@@ -78,15 +78,15 @@ export default function Hero() {
                 </div>
 
                 {/* Happy Clients Stat */}
-                <div className="flex items-center gap-3 lg:gap-4">
-                  <div className="flex items-baseline font-impact uppercase tracking-tight leading-none text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.18)]">
-                    <span style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.45rem)' }}>
+                <div className="flex items-center gap-3.5 lg:gap-4">
+                  <div className="flex items-baseline font-display font-black uppercase tracking-[-0.04em] leading-[0.9] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.18)]">
+                    <span style={{ fontSize: 'clamp(2.35rem, 4vw, 3.55rem)' }}>
                       35+
                     </span>
                   </div>
 
-                  <div className="bg-[#0B0B0B] text-white px-3.5 py-1.5 rounded-xl border border-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
-                    <div className="text-[10px] lg:text-[11px] font-mono font-black uppercase leading-tight tracking-wider text-white">
+                  <div className="bg-[#0B0B0B] text-white px-4 py-2 rounded-xl border border-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.2)]">
+                    <div className="text-[11px] lg:text-xs font-display font-extrabold uppercase leading-tight tracking-[-0.02em] text-white">
                       HAPPY <br />
                       CLIENTS
                     </div>
@@ -94,23 +94,23 @@ export default function Hero() {
                 </div>
               </div>
 
-              <p className="mt-2.5 text-sm lg:text-[15px] font-semibold tracking-wide text-white/95 leading-relaxed">
-                where talent meets opportunity
+              <p className="mt-4 font-display font-bold text-sm lg:text-[18px] tracking-[-0.02em] text-white leading-[1.35]">
+                Where we change how your audience looks at your content and social media
               </p>
             </motion.div>
           </div>
 
-          {/* Centerpiece Giant Condensed Display Title */}
+          {/* Centerpiece Giant Display Title — spans corner-to-corner cleanly without clipping */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="relative z-10 w-full max-w-[1440px] mx-auto mt-auto pt-3 flex items-end justify-center overflow-hidden"
+            className="relative z-10 w-full max-w-[1440px] mx-auto mt-auto pt-4 flex items-end justify-center"
           >
             <h1
-              className="font-impact uppercase text-center leading-[0.83] tracking-[-0.015em] whitespace-nowrap w-full bg-gradient-to-br from-white via-white to-[#E8E4DF] bg-clip-text text-transparent drop-shadow-[0_12px_26px_rgba(0,0,0,0.22)]"
+              className="font-display font-black uppercase text-center leading-[0.88] tracking-[-0.045em] whitespace-nowrap bg-gradient-to-br from-white via-white to-[#EAE6E1] bg-clip-text text-transparent drop-shadow-[0_12px_26px_rgba(0,0,0,0.22)]"
               style={{
-                fontSize: 'clamp(4.4rem, 16.5vw, 15.2rem)',
+                fontSize: 'clamp(2.6rem, 8.1vw, 7.35rem)',
               }}
             >
               FRAME2BYTE
@@ -120,13 +120,13 @@ export default function Hero() {
 
         {/* Bottom Solid Black Bar (#000000) */}
         <div className="relative z-20 w-full bg-[#000000] border-t border-white/10 px-6 lg:px-10 py-3.5 lg:py-4">
-          <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-4 lg:gap-8">
+          <div className="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-4 lg:gap-6">
             {/* Left Group: Striped Orange Parting Mark + Divider + CINEMATIC VENTURES */}
-            <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+            <div className="flex items-center gap-3.5 lg:gap-5 min-w-0">
               {/* Striped Circular Parting Mark */}
               <svg
                 viewBox="0 0 64 64"
-                className="w-10 h-10 lg:w-13 lg:h-13 shrink-0"
+                className="w-9 h-9 lg:w-11 lg:h-11 shrink-0"
                 aria-hidden="true"
               >
                 <defs>
@@ -148,11 +148,11 @@ export default function Hero() {
               </svg>
 
               {/* Parting Divider Line */}
-              <div className="h-9 lg:h-11 w-[3px] rounded-full bg-[#FF3131] shrink-0" />
+              <div className="h-8 lg:h-10 w-[3px] rounded-full bg-[#FF3131] shrink-0" />
 
               <h2
-                className="font-impact uppercase text-white tracking-tight leading-none whitespace-nowrap"
-                style={{ fontSize: 'clamp(1.75rem, 4.1vw, 3.85rem)' }}
+                className="font-display font-black uppercase text-white tracking-[-0.03em] leading-none whitespace-nowrap"
+                style={{ fontSize: 'clamp(1.05rem, 1.95vw, 1.85rem)' }}
               >
                 CINEMATIC VENTURES
               </h2>
@@ -162,14 +162,14 @@ export default function Hero() {
             <button
               type="button"
               onClick={handleStartProject}
-              className="group shrink-0 inline-flex items-center gap-3 lg:gap-4 bg-[#FF3131] text-white rounded-full pl-5 lg:pl-7 pr-1.5 py-1.5 border border-white/20 shadow-[0_6px_22px_rgba(255,49,49,0.35)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+              className="group shrink-0 inline-flex items-center gap-3 bg-[#FF3131] text-white rounded-full pl-5 lg:pl-6 pr-1.5 py-1.5 border border-white/20 shadow-[0_6px_22px_rgba(255,49,49,0.35)] transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
             >
-              <span className="font-impact uppercase tracking-wider text-base lg:text-xl leading-none">
+              <span className="font-display font-extrabold uppercase tracking-[-0.02em] text-xs lg:text-sm leading-none">
                 START PROJECT
               </span>
-              <span className="w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-white text-[#000000] flex items-center justify-center transition-transform duration-200 group-hover:scale-95">
+              <span className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-white text-[#000000] flex items-center justify-center transition-transform duration-200 group-hover:scale-95">
                 <ArrowRight
-                  size={20}
+                  size={18}
                   className="stroke-[2.75] group-hover:translate-x-0.5 transition-transform"
                 />
               </span>

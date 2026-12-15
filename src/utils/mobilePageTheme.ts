@@ -1,7 +1,9 @@
 export type MobilePageTheme = 'orange' | 'white' | 'black';
 
 export function getFallbackMobileTheme(pathname: string): MobilePageTheme {
-  if (pathname.startsWith('/services') || pathname === '/') return 'orange';
+  if (pathname.startsWith('/services') || pathname.startsWith('/contact') || pathname === '/') {
+    return 'orange';
+  }
   return 'white';
 }
 

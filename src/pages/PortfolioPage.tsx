@@ -4,22 +4,12 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import GraphicDesignShowcase from '../components/GraphicDesignShowcase';
 import ReelShowcase from '../components/ReelShowcase';
-
-const reelVideos = [
-  { id: 1, title: 'REEL 01', category: 'SHORT-FORM EDIT', src: '/videos/video3.mp4' },
-  { id: 2, title: 'REEL 02', category: 'GROWTH CONTENT', src: '/videos/video7.mp4' },
-  { id: 3, title: 'REEL 03', category: 'VIRAL CAMPAIGN', src: '/videos/video8.mp4' },
-  { id: 4, title: 'REEL 04', category: 'HIGH RETENTION', src: '/videos/video9.mp4' },
-  { id: 5, title: 'REEL 05', category: 'MOTION EDIT', src: '/videos/video12.mp4' },
-];
-
-const visualDesigns = [
-  { id: 1, title: 'GRAPHIC 01', category: 'BRAND IDENTITY', src: '/images/image8.jpeg' },
-  { id: 2, title: 'GRAPHIC 02', category: 'AI CAMPAIGN', src: '/images/image10.jpeg' },
-  { id: 3, title: 'GRAPHIC 03', category: 'BRANDING POST', src: '/images/images3.png' },
-  { id: 4, title: 'GRAPHIC 04', category: 'MARKETING ASSET', src: '/images/whatsapp_post.jpeg' },
-  { id: 5, title: 'GRAPHIC 05', category: 'E-COMMERCE DESIGN', src: '/images/grindup_post1.png' },
-];
+import ProductMockupsShowcase from '../components/ProductMockupsShowcase';
+import {
+  PORTFOLIO_REELS,
+  PORTFOLIO_GRAPHIC_DESIGNS,
+  PORTFOLIO_PRODUCT_MOCKUPS,
+} from '../data/portfolioData';
 
 function Modal({
   isOpen,
@@ -78,6 +68,12 @@ function Modal({
   );
 }
 
+const QUICK_JUMP_SECTIONS = [
+  { id: 'work-reels', label: 'REELS' },
+  { id: 'work-graphic-design', label: 'GRAPHIC DESIGN' },
+  { id: 'work-product-mockups', label: 'PRODUCT MOCKUPS' },
+] as const;
+
 export default function PortfolioPage() {
   const [selectedMedia, setSelectedMedia] = useState<{
     type: 'video' | 'image';
@@ -85,6 +81,7 @@ export default function PortfolioPage() {
     title: string;
   } | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeJump, setActiveJump] = useState<string>('work-reels');
 
   const openModal = (media: { type: 'video' | 'image'; src: string; title: string }) => {
     setSelectedMedia(media);
@@ -96,18 +93,47 @@ export default function PortfolioPage() {
     setTimeout(() => setSelectedMedia(null), 250);
   };
 
+  const scrollToSection = (sectionId: string) => {
+    setActiveJump(sectionId);
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="pt-20 sm:pt-24 pb-20 sm:pb-14 min-h-screen bg-white text-black overflow-x-hidden"
+      className="pt-20 sm:pt-24 pb-24 sm:pb-14 min-h-screen bg-white text-black overflow-x-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        {/* Compact Quick-Jump Strip */}
+        <div className="mb-6 sm:mb-8 pb-3.5 border-b border-black/10 flex flex-wrap items-center gap-1.5 sm:gap-2">
+          {QUICK_JUMP_SECTIONS.map((item) => {
+            const isActive = activeJump === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[10px] sm:text-xs font-mono font-black uppercase tracking-wider border transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#FF3131] text-white border-[#FF3131]'
+                    : 'bg-neutral-100 text-black/80 border-black/15 hover:bg-black hover:text-white hover:border-black'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* SECTION 1: REELS & VIDEO */}
-        <section className="mb-10 sm:mb-12">
+        <section id="work-reels" className="scroll-mt-20 sm:scroll-mt-24 mb-10 sm:mb-12">
           <ReelShowcase
-            reels={reelVideos}
+            reels={PORTFOLIO_REELS}
             onOpenModal={(video) => openModal({ ...video, type: 'video' })}
             title={
               <>
@@ -131,9 +157,9 @@ export default function PortfolioPage() {
         </div>
 
         {/* SECTION 2: GRAPHIC DESIGN */}
-        <section className="mb-10 sm:mb-14">
+        <section id="work-graphic-design" className="scroll-mt-20 sm:scroll-mt-24 mb-10 sm:mb-12">
           <GraphicDesignShowcase
-            items={visualDesigns}
+            items={PORTFOLIO_GRAPHIC_DESIGNS}
             onOpenModal={(item) => openModal({ ...item, type: 'image' })}
             title={
               <>
@@ -149,6 +175,20 @@ export default function PortfolioPage() {
             categoryNumber="02"
             categoryTitle="CURATED ARTWORK"
             categoryTag="[PINS]"
+          />
+        </section>
+
+        <div className="w-full my-8 sm:my-10 flex items-center justify-center">
+          <div className="w-full h-px bg-black/15" />
+        </div>
+
+        {/* SECTION 3: PRODUCT MOCKUPS */}
+        <section id="work-product-mockups" className="scroll-mt-20 sm:scroll-mt-24 mb-10 sm:mb-14">
+          <ProductMockupsShowcase
+            items={PORTFOLIO_PRODUCT_MOCKUPS}
+            onOpenModal={(item) => openModal({ type: 'image', src: item.src, title: item.title })}
+            categoryNumber="03"
+            categoryTag="[PRODUCT MOCKUPS]"
           />
         </section>
 
@@ -204,7 +244,7 @@ export default function PortfolioPage() {
           <img
             src={selectedMedia.src}
             alt={selectedMedia.title}
-            className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl"
+            className="max-w-full max-h-[80vh] rounded-xl object-contain shadow-2xl bg-white"
           />
         ) : null}
       </Modal>

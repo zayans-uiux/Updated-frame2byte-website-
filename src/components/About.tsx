@@ -137,7 +137,7 @@ export function AboutFounder() {
             </div>
 
             <a
-              href="https://www.linkedin.com/in/zayan-shaikh-61413b3ab/"
+              href="https://www.linkedin.com/in/shaikh-zayan"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FF3131] text-white rounded-xl font-extrabold text-xs uppercase tracking-wider hover:bg-[#D92323] transition-colors shadow-[3px_3px_0px_#FFF]"

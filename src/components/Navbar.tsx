@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X, ArrowUpRight, MessageSquare, Sparkles } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Mail, Sparkles } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   MobilePageTheme,
@@ -187,8 +187,8 @@ export default function Navbar() {
             </motion.div>
           </Link>
 
-          {/* Desktop Nav — right-aligned group with uniform clean typography */}
-          <div className="hidden md:flex items-center justify-end gap-5 lg:gap-7 ml-auto">
+          {/* Desktop Nav — right-aligned, cohesive bold brand typography */}
+          <div className="hidden md:flex items-center justify-end gap-4 lg:gap-5 ml-auto">
             {navLinks.map((link) => {
               const isActive =
                 link.href === '/works'
@@ -200,18 +200,25 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   to={link.href}
-                  className={`text-[11px] font-black tracking-wider uppercase whitespace-nowrap transition-colors duration-200 ${getDesktopLinkClass(
+                  className={`relative py-1 font-display text-[11px] lg:text-[11.5px] font-bold tracking-[-0.03em] uppercase whitespace-nowrap transition-colors duration-200 ${getDesktopLinkClass(
                     isActive
                   )}`}
                 >
-                  {link.name}
+                  <span>{link.name}</span>
+                  {isActive && (
+                    <span
+                      className={`absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full ${
+                        pageTheme === 'orange' ? 'bg-white' : 'bg-[#FF3131]'
+                      }`}
+                    />
+                  )}
                 </Link>
               );
             })}
 
             <Link
               to="/contact"
-              className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider inline-flex items-center gap-1 whitespace-nowrap transition-all duration-200 shrink-0 ${
+              className={`font-display px-3.5 py-1.5 rounded-lg text-[11px] lg:text-[11.5px] font-extrabold uppercase tracking-[-0.02em] inline-flex items-center gap-1 whitespace-nowrap transition-all duration-200 shrink-0 ${
                 pageTheme === 'orange'
                   ? 'bg-[#0B0B0B] text-white hover:bg-white hover:text-[#0B0B0B] shadow-[2px_2px_0px_#FFF]'
                   : pageTheme === 'white'
@@ -327,14 +334,32 @@ export default function Navbar() {
             {/* Bottom Contact & Call to Actions */}
             <div className="space-y-3 pt-4 border-t border-white/10">
               <a
-                href="https://wa.me/918268278786?text=Hi%20Frame2Byte%2C%20I%20am%20interested%20in%20scaling%20my%20brand%27s%20content!"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`mailto:frame2bytestudio@gmail.com?subject=${encodeURIComponent(
+                  'Interested in Working with Frame2Byte'
+                )}&body=${encodeURIComponent(
+                  [
+                    'Hi Frame2Byte Team,',
+                    '',
+                    "I came across your website and I'm interested in exploring your services for my business.",
+                    '',
+                    'Here are my details:',
+                    '',
+                    'Name:',
+                    'Business Name:',
+                    'Business Website:',
+                    'Contact Number:',
+                    '',
+                    'Looking forward to hearing from you.',
+                    '',
+                    'Regards,',
+                    '[Your Name]',
+                  ].join('\r\n')
+                )}`}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="w-full py-3.5 bg-[#FF3B2F] text-white font-black text-xs uppercase tracking-wider rounded-xl text-center flex items-center justify-center gap-2 shadow-[4px_4px_0px_#FFF]"
+                className="w-full py-3.5 bg-[#FF3B2F] text-white font-black text-xs uppercase tracking-wider rounded-xl text-center flex items-center justify-center gap-2 shadow-[4px_4px_0px_#FFF] px-3"
               >
-                <MessageSquare size={16} className="text-white" />
-                <span>CHAT ON WHATSAPP (+91 8268278786)</span>
+                <Mail size={16} className="text-white shrink-0" />
+                <span className="truncate">EMAIL: FRAME2BYTESTUDIO@GMAIL.COM</span>
               </a>
 
               <a

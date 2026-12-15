@@ -26,7 +26,7 @@ export default function Footer() {
                 <Instagram size={18} />
               </a>
               <a
-                href="https://www.linkedin.com/in/zayan-shaikh-61413b3ab/"
+                href="https://www.linkedin.com/in/shaikh-zayan"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-neutral-900 border border-white/20 flex items-center justify-center text-white hover:bg-[#FF3B2F] hover:border-[#FF3B2F] transition-all"
@@ -65,7 +65,7 @@ export default function Footer() {
             </h4>
             <div className="space-y-3 text-xs font-bold text-white/70">
               <p>📍 Mumbai, Maharashtra, India</p>
-              <p>📧 zayanstoodinbuisness@gmail.com</p>
+              <p className="break-all">📧 frame2bytestudio@gmail.com</p>
               <p>📱 +91 8268278786</p>
             </div>
 
