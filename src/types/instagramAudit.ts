@@ -80,6 +80,11 @@ export interface FrameScoreBreakdown {
   consistency: number;
   brandPresentation: number;
   overallScore: number;
+  profileIdentity10: number;
+  contentStrategy10: number;
+  reelPerformance10: number;
+  brandPresentation10: number;
+  overallScore10: number;
   scoreStatus: 'MARKET LEADER' | 'STRONG BASELINE' | 'NEEDS HOOK ARCHITECTURE' | 'CRITICAL BOTTLENECK';
 }
 

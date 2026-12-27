@@ -46,6 +46,9 @@ export default function CTA({ theme = 'orange' }: CTAProps) {
   const LINKEDIN_URL = 'https://www.linkedin.com/in/shaikh-zayan';
   const LINKEDIN_DISPLAY = 'linkedin.com/in/shaikh-zayan';
 
+  const INSTAGRAM_URL = 'https://www.instagram.com/frame2bytestudio/';
+  const INSTAGRAM_DISPLAY = '@frame2bytestudio';
+
   useEffect(() => {
     if (isEmailPopupOpen) {
       document.body.style.overflow = 'hidden';
@@ -100,7 +103,7 @@ export default function CTA({ theme = 'orange' }: CTAProps) {
                 isOrange ? 'text-black/85' : 'text-black/75'
               }`}
             >
-              Have a project, idea, or collaboration in mind? Reach our studio directly via Email or LinkedIn. We respond rapidly and cut through the noise.
+              Have a project, idea, or collaboration in mind? Reach our studio directly via Email, LinkedIn, or Instagram. We respond rapidly and cut through the noise.
             </p>
           </div>
 
@@ -209,35 +212,39 @@ export default function CTA({ theme = 'orange' }: CTAProps) {
               </button>
             </div>
 
-            {/* 4) INSTAGRAM — Currently unavailable, non-interactive (no popup) */}
-            <div className="min-w-0 bg-neutral-50 text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between select-none">
+            {/* 4) INSTAGRAM — Direct link, no popup */}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-w-0 bg-white text-black border-2 border-black rounded-2xl p-4 shadow-[4px_4px_0px_#0B0B0B] flex flex-col justify-between cursor-pointer hover:-translate-y-0.5 transition-all group"
+            >
               <div className="min-w-0">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="px-2 py-0.5 bg-black text-white text-[9px] font-mono font-bold uppercase rounded shrink-0">
                     04 · INSTAGRAM
                   </span>
-                  <span className="text-[9px] font-mono font-bold text-black/55 uppercase truncate">
-                    UNAVAILABLE
+                  <span className="text-[9px] font-mono font-bold text-[#FF3131] uppercase shrink-0">
+                    ACTIVE ↗
                   </span>
                 </div>
                 <h3 className="text-base font-display font-black uppercase tracking-tight text-black mb-1 flex items-center gap-1.5">
-                  <Instagram size={15} className="text-black/60 shrink-0" />
+                  <Instagram size={15} className="text-[#FF3131] shrink-0" />
                   <span>INSTAGRAM</span>
                 </h3>
-                <p className="text-xs font-medium text-black/70 leading-snug mb-3">
-                  Creative reels showcase &amp; direct inbox (@frame2byte).
+                <p className="text-xs font-medium text-black/75 leading-snug mb-2">
+                  Creative reels showcase &amp; direct inbox (@frame2bytestudio).
                 </p>
+                <div className="text-[10px] font-mono font-bold text-black/80 bg-neutral-100 border border-black/10 px-2 py-1 rounded truncate mb-3">
+                  {INSTAGRAM_DISPLAY}
+                </div>
               </div>
 
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="w-full py-2.5 bg-black/10 text-black/60 border border-black/20 rounded-xl font-display font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-not-allowed"
-              >
-                <span>CURRENTLY UNAVAILABLE</span>
-              </button>
-            </div>
+              <span className="w-full py-2.5 bg-black group-hover:bg-[#FF3131] text-white rounded-xl font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors">
+                <span>TAKE ME TO INSTAGRAM</span>
+                <ArrowUpRight size={13} className="stroke-[3]" />
+              </span>
+            </a>
           </div>
 
         </div>

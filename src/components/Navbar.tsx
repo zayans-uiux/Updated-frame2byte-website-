@@ -12,6 +12,7 @@ const navLinks = [
   { name: 'HOME', href: '/' },
   { name: 'WORK', href: '/works' },
   { name: 'SERVICES', href: '/services' },
+  { name: 'F2B.MAKE', href: '/f2b-make' },
   { name: 'FRAME.AI', href: '/frameai' },
 ];
 
@@ -306,6 +307,7 @@ export default function Navbar() {
                 { name: 'HOME', href: '/' },
                 { name: 'WORK', href: '/works' },
                 { name: 'SERVICES', href: '/services' },
+                { name: 'F2B.MAKE', href: '/f2b-make' },
                 { name: 'FRAME.AI', href: '/frameai' },
                 { name: "LET'S TALK", href: '/contact' },
               ].map((link, idx) => (
@@ -362,14 +364,14 @@ export default function Navbar() {
                 <span className="truncate">EMAIL: FRAME2BYTESTUDIO@GMAIL.COM</span>
               </a>
 
-              <a
-                href="#ai-audit"
+              <Link
+                to="/frameai"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="w-full py-3 bg-white text-black font-extrabold text-xs uppercase tracking-wider rounded-xl text-center flex items-center justify-center gap-2 border-2 border-black"
               >
                 <span>BOOK FREE AI AUDIT</span>
                 <ArrowUpRight size={16} className="stroke-[3]" />
-              </a>
+              </Link>
             </div>
           </motion.div>
         )}

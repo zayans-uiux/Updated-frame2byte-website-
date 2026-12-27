@@ -94,11 +94,13 @@ export default function AIBusinessAudit({
 
   const isOrange = theme === 'orange';
 
-  const getScoreColor = (score: number) => {
-    if (score >= 85) return 'text-emerald-600';
-    if (score >= 70) return 'text-[#FF3131]';
+  const getScoreColor = (score10: number) => {
+    if (score10 >= 8.5) return 'text-emerald-600';
+    if (score10 >= 7.0) return 'text-[#FF3131]';
     return 'text-amber-600';
   };
+
+  const formatScore10 = (value: number) => value.toFixed(1);
 
   const getPriorityBadgeStyle = (level?: string) => {
     if (level === 'CRITICAL') return 'bg-[#FF3131] text-white border-black';
@@ -111,7 +113,9 @@ export default function AIBusinessAudit({
       id="ai-audit"
       className={`${
         isStandalone
-          ? 'flex-1 bg-white text-[#0B0B0B] relative overflow-x-hidden'
+          ? `flex-1 relative overflow-x-hidden ${
+              isOrange ? 'bg-[#FF3131] text-[#0B0B0B]' : 'bg-white text-[#0B0B0B]'
+            }`
           : `py-10 sm:py-14 border-b-2 border-black relative overflow-hidden scroll-mt-16 ${
               isOrange ? 'bg-[#FF3131] text-black' : 'bg-white text-black'
             }`
@@ -123,7 +127,11 @@ export default function AIBusinessAudit({
           <div className="lg:min-h-[calc(100vh-5.5rem)] py-6 sm:py-8 lg:py-10 flex flex-col justify-between gap-6 lg:gap-8">
             {/* TOP RIGHT ONLY (Laptop/Desktop): 4 evaluation axes + (*) capsule */}
             <div className="hidden lg:flex items-start justify-end gap-8">
-              <ul className="flex flex-col text-right text-[10px] font-mono font-bold uppercase tracking-widest leading-[1.45] text-[#0B0B0B]/75">
+              <ul
+                className={`flex flex-col text-right text-[10px] font-mono font-bold uppercase tracking-widest leading-[1.45] ${
+                  isOrange ? 'text-[#0B0B0B]/85' : 'text-[#0B0B0B]/75'
+                }`}
+              >
                 <li>CONVERSION FRICTION</li>
                 <li>POSITIONING CLARITY</li>
                 <li>PROOF DEPTH</li>
@@ -132,7 +140,11 @@ export default function AIBusinessAudit({
 
               <div
                 aria-hidden="true"
-                className="w-14 h-7 rounded-full border border-[#0B0B0B]/80 flex items-center justify-start px-2.5 text-[#0B0B0B] shrink-0"
+                className={`w-14 h-7 rounded-full border flex items-center justify-start px-2.5 shrink-0 ${
+                  isOrange
+                    ? 'border-[#0B0B0B] text-[#0B0B0B] bg-white/20'
+                    : 'border-[#0B0B0B]/80 text-[#0B0B0B]'
+                }`}
               >
                 <span className="text-base leading-none font-bold">*</span>
               </div>
@@ -145,7 +157,11 @@ export default function AIBusinessAudit({
                 className="inline-flex items-start font-display font-black tracking-[-0.045em] leading-[0.88] text-[#0B0B0B] select-none whitespace-nowrap max-w-full text-[clamp(2.15rem,12.2vw,4.25rem)] sm:text-[clamp(3.5rem,10vw,5.25rem)] scale-y-[1.12] origin-left"
               >
                 <span>FRAME</span>
-                <sup className="text-[0.28em] font-display font-black tracking-tight text-[#FF3131] ml-1 mt-[0.14em] leading-none">
+                <sup
+                  className={`text-[0.28em] font-display font-black tracking-tight ml-1 mt-[0.14em] leading-none ${
+                    isOrange ? 'text-white' : 'text-[#FF3131]'
+                  }`}
+                >
                   .ai
                 </sup>
               </div>
@@ -158,10 +174,22 @@ export default function AIBusinessAudit({
                 <div className="max-w-md">
                   <h1 className="text-xl sm:text-2xl lg:text-[28px] font-display font-black tracking-tight uppercase leading-[1.06] text-[#0B0B0B] mb-3">
                     AUDIT YOUR <br className="hidden sm:inline" />
-                    <span className="text-[#FF3131]">INSTAGRAM PRESENCE.</span>
+                    <span
+                      className={
+                        isOrange
+                          ? 'text-white drop-shadow-[0_3px_6px_rgba(0,0,0,0.28)]'
+                          : 'text-[#FF3131]'
+                      }
+                    >
+                      INSTAGRAM PRESENCE.
+                    </span>
                   </h1>
 
-                  <p className="text-xs sm:text-[13px] font-medium text-[#0B0B0B]/75 leading-relaxed mb-5">
+                  <p
+                    className={`text-xs sm:text-[13px] font-medium leading-relaxed mb-5 ${
+                      isOrange ? 'text-[#0B0B0B]/85' : 'text-[#0B0B0B]/75'
+                    }`}
+                  >
                     Enter any public Instagram handle or profile URL. Frame.AI evaluates conversion friction, positioning clarity, proof depth, and content architecture.
                   </p>
 
@@ -170,7 +198,7 @@ export default function AIBusinessAudit({
                     <div className="relative flex-1 min-w-0">
                       <Search
                         size={14}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-black/40 pointer-events-none"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-black/50 pointer-events-none"
                       />
                       <input
                         type="text"
@@ -178,14 +206,22 @@ export default function AIBusinessAudit({
                         onChange={(e) => setUsernameInput(e.target.value)}
                         placeholder="Paste link or @username"
                         aria-label="Instagram profile URL or username"
-                        className="w-full h-11 pl-8 pr-3 bg-neutral-100 border border-black/25 rounded-lg text-xs font-semibold text-[#0B0B0B] placeholder:text-black/45 focus:outline-none focus:bg-white focus:border-[#0B0B0B] transition-colors"
+                        className={`w-full h-11 pl-8 pr-3 rounded-lg text-xs font-semibold text-[#0B0B0B] placeholder:text-black/45 focus:outline-none transition-colors ${
+                          isOrange
+                            ? 'bg-white border-2 border-[#0B0B0B] focus:shadow-[3px_3px_0px_#0B0B0B]'
+                            : 'bg-neutral-100 border border-black/25 focus:bg-white focus:border-[#0B0B0B]'
+                        }`}
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="h-11 px-4 bg-[#0B0B0B] hover:bg-[#FF3131] disabled:opacity-60 text-white rounded-lg font-display font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                      className={`h-11 px-4 disabled:opacity-60 rounded-lg font-display font-black text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
+                        isOrange
+                          ? 'bg-[#0B0B0B] hover:bg-white text-white hover:text-[#0B0B0B] border-2 border-[#0B0B0B] shadow-[3px_3px_0px_#FFF]'
+                          : 'bg-[#0B0B0B] hover:bg-[#FF3131] text-white'
+                      }`}
                     >
                       {isLoading ? (
                         <>
@@ -202,7 +238,13 @@ export default function AIBusinessAudit({
                   </form>
 
                   {errorMessage && (
-                    <div className="mt-3 p-2.5 bg-[#FF3131]/10 border border-[#FF3131] rounded-lg flex items-center gap-2 text-[11px] font-bold text-[#0B0B0B]">
+                    <div
+                      className={`mt-3 p-2.5 rounded-lg flex items-center gap-2 text-[11px] font-bold text-[#0B0B0B] ${
+                        isOrange
+                          ? 'bg-white border-2 border-[#0B0B0B]'
+                          : 'bg-[#FF3131]/10 border border-[#FF3131]'
+                      }`}
+                    >
                       <AlertTriangle size={14} className="text-[#FF3131] shrink-0" />
                       <span>{errorMessage}</span>
                     </div>
@@ -217,7 +259,11 @@ export default function AIBusinessAudit({
                   className="inline-flex items-start font-display font-black tracking-[-0.045em] leading-[0.82] text-[#0B0B0B] select-none whitespace-nowrap max-w-full lg:text-[clamp(3.2rem,6.6vw,5.4rem)] xl:text-[clamp(5.5rem,7.5vw,7.6rem)] scale-y-[1.24] origin-bottom-right"
                 >
                   <span>FRAME</span>
-                  <sup className="text-[0.26em] font-display font-black tracking-tight text-[#FF3131] ml-1 mt-[0.12em] leading-none">
+                  <sup
+                    className={`text-[0.26em] font-display font-black tracking-tight ml-1 mt-[0.12em] leading-none ${
+                      isOrange ? 'text-white' : 'text-[#FF3131]'
+                    }`}
+                  >
                     .ai
                   </sup>
                 </div>
@@ -322,118 +368,191 @@ export default function AIBusinessAudit({
               className="space-y-5"
             >
               {/* Top Row: Verified Account + Overall Frame Score */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 bg-[#0B0B0B] text-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[5px_5px_0px_#FF3131] flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                      <span className="px-2.5 py-0.5 bg-[#FF3131] text-white rounded-full text-[9.5px] font-mono font-black uppercase tracking-wider">
-                        VERIFIED ACCOUNT
-                      </span>
-                      <a
-                        href={report.accountVerified.profileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] font-mono font-bold text-white/75 hover:text-[#FF3131] inline-flex items-center gap-1"
-                      >
-                        <span>{report.accountVerified.handle}</span>
-                        <ExternalLink size={12} />
-                      </a>
-                    </div>
+              {(() => {
+                const profileIdentity10 =
+                  report.frameScore.profileIdentity10 ??
+                  Math.round((report.frameScore.profileIdentity / 10) * 10) / 10;
+                const contentStrategy10 =
+                  report.frameScore.contentStrategy10 ??
+                  Math.round((report.frameScore.contentStrategy / 10) * 10) / 10;
+                const reelPerformance10 =
+                  report.frameScore.reelPerformance10 ??
+                  Math.round((report.frameScore.reelPerformance / 10) * 10) / 10;
+                const brandPresentation10 =
+                  report.frameScore.brandPresentation10 ??
+                  Math.round((report.frameScore.brandPresentation / 10) * 10) / 10;
+                const overallScore10 =
+                  report.frameScore.overallScore10 ??
+                  Math.round(
+                    ((profileIdentity10 + contentStrategy10 + reelPerformance10 + brandPresentation10) / 4) * 10
+                  ) / 10;
 
-                    <h3 className="text-xl sm:text-2xl font-display font-black uppercase tracking-tight text-white">
-                      {report.accountVerified.fullName}
-                    </h3>
-
-                    <p className="mt-1 text-xs font-mono font-bold uppercase tracking-wider text-[#FF3131]">
-                      {report.accountVerified.accountType || report.accountVerified.businessCategory}
-                    </p>
-
-                    {report.accountVerified.bio && (
-                      <p className="mt-3 text-xs sm:text-sm font-medium text-white/80 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-3">
-                        {report.accountVerified.bio}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
-                    <div className="bg-white/5 rounded-xl p-2.5">
-                      <div className="text-sm sm:text-base font-display font-black text-white">
-                        {report.accountVerified.followers || 'Public'}
-                      </div>
-                      <div className="text-[9.5px] font-mono uppercase text-white/55">
-                        Followers
-                      </div>
-                    </div>
-                    <div className="bg-white/5 rounded-xl p-2.5">
-                      <div className="text-sm sm:text-base font-display font-black text-white">
-                        {report.accountVerified.postsCount || 'Active'}
-                      </div>
-                      <div className="text-[9.5px] font-mono uppercase text-white/55">
-                        Posts
-                      </div>
-                    </div>
-                    <div className="bg-white/5 rounded-xl p-2.5">
-                      <div className="text-sm sm:text-base font-display font-black text-[#FF3131] truncate">
-                        {report.accountVerified.externalUrl ? 'Linked' : 'None'}
-                      </div>
-                      <div className="text-[9.5px] font-mono uppercase text-white/55">
-                        Bio Gate
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Overall Score Card */}
-                <div className="lg:col-span-5 bg-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[5px_5px_0px_#0B0B0B] flex flex-col justify-between">
-                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-black/10">
-                    <div>
-                      <div className="text-[10px] font-mono font-black uppercase tracking-widest text-black/55">
-                        OVERALL FRAME SCORE
-                      </div>
-                      <div className="text-xs font-display font-black uppercase text-[#FF3131]">
-                        {report.frameScore.scoreStatus}
-                      </div>
-                    </div>
-                    <div
-                      className={`text-4xl sm:text-5xl font-display font-black tabular-nums ${getScoreColor(
-                        report.frameScore.overallScore
-                      )}`}
-                    >
-                      {report.frameScore.overallScore}
-                      <span className="text-lg text-black/40">/100</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 pt-4">
-                    {[
-                      { label: 'Profile Identity', val: report.frameScore.profileIdentity },
-                      { label: 'Content Strategy', val: report.frameScore.contentStrategy },
-                      { label: 'Reel Performance', val: report.frameScore.reelPerformance },
-                      { label: 'Brand Presentation', val: report.frameScore.brandPresentation },
-                    ].map((dim) => (
-                      <div
-                        key={dim.label}
-                        className="bg-neutral-50 border border-black/15 rounded-xl p-2.5"
-                      >
-                        <div className="flex items-center justify-between text-[10px] font-bold uppercase text-black/70 mb-1">
-                          <span>{dim.label}</span>
-                          <span className="font-mono font-black text-black">{dim.val}%</span>
+                return (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+                    <div className="lg:col-span-7 min-w-0 overflow-hidden bg-[#0B0B0B] text-white border-2 border-black rounded-2xl p-4 sm:p-6 shadow-[4px_4px_0px_#FF3131] sm:shadow-[5px_5px_0px_#FF3131] flex flex-col justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <span className="px-2.5 py-0.5 bg-[#FF3131] text-white rounded-full text-[9.5px] font-mono font-black uppercase tracking-wider shrink-0">
+                            VERIFIED ACCOUNT
+                          </span>
+                          <a
+                            href={report.accountVerified.profileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-mono font-bold text-white/75 hover:text-[#FF3131] inline-flex items-center gap-1 min-w-0 max-w-full"
+                          >
+                            <span className="truncate">{report.accountVerified.handle}</span>
+                            <ExternalLink size={12} className="shrink-0" />
+                          </a>
                         </div>
-                        <div className="w-full h-1.5 bg-black/10 rounded-full overflow-hidden">
+
+                        <h3 className="text-[clamp(0.84rem,3.9vw,1.5rem)] font-display font-black uppercase tracking-tight leading-tight text-white [overflow-wrap:anywhere]">
+                          {report.accountVerified.fullName}
+                        </h3>
+
+                        <p className="mt-1.5 text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider text-[#FF3131] break-words">
+                          {report.accountVerified.accountType || report.accountVerified.businessCategory}
+                        </p>
+
+                        {report.accountVerified.bio && (
+                          <p className="mt-3 text-xs sm:text-sm font-medium text-white/80 leading-relaxed bg-white/5 border border-white/10 rounded-xl p-3 break-words">
+                            {report.accountVerified.bio}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+                        <div
+                          className="bg-white/5 rounded-xl p-2 sm:p-2.5 min-w-0"
+                          title={
+                            report.accountVerified.followers
+                              ? `${report.accountVerified.followers} followers`
+                              : 'Follower count unavailable from Instagram right now'
+                          }
+                        >
                           <div
-                            className="h-full bg-[#FF3131] rounded-full"
-                            style={{ width: `${dim.val}%` }}
-                          />
+                            className={`text-xs sm:text-base font-display font-black truncate ${
+                              report.accountVerified.followers ? 'text-white' : 'text-white/50'
+                            }`}
+                          >
+                            {report.accountVerified.followers || 'N/A'}
+                          </div>
+                          <div className="text-[9px] sm:text-[9.5px] font-mono uppercase text-white/55 truncate">
+                            Followers
+                          </div>
+                        </div>
+                        <div
+                          className="bg-white/5 rounded-xl p-2 sm:p-2.5 min-w-0"
+                          title={
+                            report.accountVerified.postsCount
+                              ? `${report.accountVerified.postsCount} posts`
+                              : 'Post count unavailable from Instagram right now'
+                          }
+                        >
+                          <div
+                            className={`text-xs sm:text-base font-display font-black truncate ${
+                              report.accountVerified.postsCount ? 'text-white' : 'text-white/50'
+                            }`}
+                          >
+                            {report.accountVerified.postsCount || 'N/A'}
+                          </div>
+                          <div className="text-[9px] sm:text-[9.5px] font-mono uppercase text-white/55 truncate">
+                            Posts
+                          </div>
+                        </div>
+                        {report.accountVerified.externalUrl ? (
+                          <a
+                            href={report.accountVerified.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-white/5 hover:bg-white/10 transition-colors rounded-xl p-2 sm:p-2.5 min-w-0 block"
+                            title={report.accountVerified.externalUrl}
+                          >
+                            <div className="text-xs sm:text-base font-display font-black text-emerald-400 truncate">
+                              YES
+                            </div>
+                            <div className="text-[9px] sm:text-[9.5px] font-mono uppercase text-white/55 truncate">
+                              Website
+                            </div>
+                          </a>
+                        ) : (
+                          <div
+                            className="bg-white/5 rounded-xl p-2 sm:p-2.5 min-w-0"
+                            title="No website link found in bio"
+                          >
+                            <div className="text-xs sm:text-base font-display font-black text-[#FF3131] truncate">
+                              NO
+                            </div>
+                            <div className="text-[9px] sm:text-[9.5px] font-mono uppercase text-white/55 truncate">
+                              Website
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Overall Score Card */}
+                    <div className="lg:col-span-5 min-w-0 overflow-hidden bg-white border-2 border-black rounded-2xl p-4 sm:p-6 shadow-[4px_4px_0px_#0B0B0B] sm:shadow-[5px_5px_0px_#0B0B0B] flex flex-col justify-between">
+                      <div className="flex items-center justify-between gap-3 pb-3 border-b border-black/10">
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[10px] font-mono font-black uppercase tracking-widest text-black/55">
+                            OVERALL FRAME SCORE
+                          </div>
+                          <div className="text-[11px] sm:text-xs font-display font-black uppercase leading-snug text-[#FF3131] break-words">
+                            {report.frameScore.scoreStatus}
+                          </div>
+                        </div>
+                        <div
+                          className={`flex items-baseline gap-0.5 shrink-0 whitespace-nowrap font-display font-black tabular-nums ${getScoreColor(
+                            overallScore10
+                          )}`}
+                        >
+                          <span className="text-3xl sm:text-4xl leading-none">
+                            {formatScore10(overallScore10)}
+                          </span>
+                          <span className="text-sm sm:text-base text-black/45 leading-none">
+                            /10
+                          </span>
                         </div>
                       </div>
-                    ))}
+
+                      <div className="grid grid-cols-2 gap-2.5 pt-4">
+                        {[
+                          { label: 'Profile Identity', val: profileIdentity10 },
+                          { label: 'Content Strategy', val: contentStrategy10 },
+                          { label: 'Reel Performance', val: reelPerformance10 },
+                          { label: 'Brand Presentation', val: brandPresentation10 },
+                        ].map((dim) => (
+                          <div
+                            key={dim.label}
+                            className="bg-neutral-50 border border-black/15 rounded-xl p-2.5 min-w-0 flex flex-col justify-between gap-1.5"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-1 min-w-0">
+                              <span className="text-[9.5px] sm:text-[10px] font-bold uppercase leading-tight text-black/70 break-words">
+                                {dim.label}
+                              </span>
+                              <span className="font-mono font-black text-[11px] sm:text-xs text-black whitespace-nowrap shrink-0 tabular-nums">
+                                {formatScore10(dim.val)}
+                                <span className="text-[9.5px] text-black/45 font-bold">/10</span>
+                              </span>
+                            </div>
+                            <div className="w-full h-1.5 bg-black/10 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-[#FF3131] rounded-full transition-all duration-300"
+                                style={{ width: `${Math.max(0, Math.min(100, dim.val * 10))}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Growth Opportunities & Strengths */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <div className="lg:col-span-7 bg-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[5px_5px_0px_#0B0B0B]">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+                <div className="lg:col-span-7 min-w-0 overflow-hidden bg-white border-2 border-black rounded-2xl p-4 sm:p-6 shadow-[4px_4px_0px_#0B0B0B] sm:shadow-[5px_5px_0px_#0B0B0B]">
                   <div className="flex items-center gap-2 mb-4 pb-2.5 border-b border-black/10">
                     <Target size={16} className="text-[#FF3131]" />
                     <h4 className="text-sm sm:text-base font-display font-black uppercase tracking-tight">
@@ -473,8 +592,8 @@ export default function AIBusinessAudit({
                 </div>
 
                 {/* Right Column: What's Working + Execution Blueprint */}
-                <div className="lg:col-span-5 flex flex-col gap-5">
-                  <div className="bg-white border-2 border-black rounded-2xl p-5 shadow-[5px_5px_0px_#0B0B0B]">
+                <div className="lg:col-span-5 min-w-0 flex flex-col gap-4 sm:gap-5">
+                  <div className="bg-white border-2 border-black rounded-2xl p-4 sm:p-5 shadow-[4px_4px_0px_#0B0B0B] sm:shadow-[5px_5px_0px_#0B0B0B] overflow-hidden">
                     <div className="flex items-center gap-2 mb-3 pb-2 border-b border-black/10">
                       <BarChart3 size={16} className="text-[#FF3131]" />
                       <h4 className="text-sm font-display font-black uppercase tracking-tight">
@@ -497,7 +616,7 @@ export default function AIBusinessAudit({
                     </ul>
                   </div>
 
-                  <div className="bg-white border-2 border-black rounded-2xl p-5 shadow-[5px_5px_0px_#0B0B0B] flex-1">
+                  <div className="bg-white border-2 border-black rounded-2xl p-4 sm:p-5 shadow-[4px_4px_0px_#0B0B0B] sm:shadow-[5px_5px_0px_#0B0B0B] flex-1 overflow-hidden">
                     <div className="flex items-center gap-2 mb-3 pb-2 border-b border-black/10">
                       <Layers size={16} className="text-[#FF3131]" />
                       <h4 className="text-sm font-display font-black uppercase tracking-tight">
@@ -508,16 +627,16 @@ export default function AIBusinessAudit({
                       {report.nextSteps.map((step) => (
                         <div
                           key={step.stepNumber}
-                          className="flex items-start gap-2.5 text-xs leading-snug"
+                          className="flex items-start gap-2.5 text-xs leading-snug min-w-0"
                         >
                           <span className="px-1.5 py-0.5 rounded bg-black text-[#FF3131] font-mono font-black text-[10px] shrink-0">
                             0{step.stepNumber}
                           </span>
-                          <div>
-                            <div className="font-display font-black uppercase text-black">
+                          <div className="min-w-0">
+                            <div className="font-display font-black uppercase text-black break-words">
                               {step.action}
                             </div>
-                            <p className="text-black/70 font-medium">{step.detail}</p>
+                            <p className="text-black/70 font-medium break-words">{step.detail}</p>
                           </div>
                         </div>
                       ))}
@@ -527,9 +646,9 @@ export default function AIBusinessAudit({
               </div>
 
               {/* Frame2Byte Action Card */}
-              <div className="bg-[#0B0B0B] text-white border-2 border-black rounded-2xl p-5 sm:p-6 shadow-[5px_5px_0px_#FF3131] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="max-w-2xl">
-                  <h4 className="text-base sm:text-lg font-display font-black uppercase text-[#FF3131] mb-1">
+              <div className="bg-[#0B0B0B] text-white border-2 border-black rounded-2xl p-4 sm:p-6 shadow-[4px_4px_0px_#FF3131] sm:shadow-[5px_5px_0px_#FF3131] flex flex-col md:flex-row md:items-center justify-between gap-4 overflow-hidden min-w-0">
+                <div className="max-w-2xl min-w-0">
+                  <h4 className="text-base sm:text-lg font-display font-black uppercase text-[#FF3131] mb-1 break-words [overflow-wrap:anywhere]">
                     {report.helpHeadline}
                   </h4>
                   <p className="text-xs sm:text-sm font-medium text-white/80 leading-relaxed">

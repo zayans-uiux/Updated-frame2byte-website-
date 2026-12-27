@@ -13,6 +13,7 @@ import PortfolioPage from './pages/PortfolioPage';
 import ContactPage from './pages/ContactPage';
 import ServicesPage from './pages/ServicesPage';
 import ServiceCategoryPage from './pages/ServiceCategoryPage';
+import F2bMakePage from './pages/F2bMakePage';
 import FrameAiPage from './pages/FrameAiPage';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean, error: Error | null }> {
@@ -80,6 +81,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/portfolio" element={<PortfolioPage />} />
                 <Route path="/works" element={<PortfolioPage />} />
+                <Route path="/f2b-make" element={<F2bMakePage />} />
                 <Route path="/frameai" element={<FrameAiPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/services" element={<ServicesPage />} />

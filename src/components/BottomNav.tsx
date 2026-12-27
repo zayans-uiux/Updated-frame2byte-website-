@@ -18,15 +18,17 @@ const NAV_ITEMS: CarouselNavItem[] = [
   { id: 'home', num: '01', label: 'HOME', path: '/' },
   { id: 'work', num: '02', label: 'WORK', path: '/works' },
   { id: 'services', num: '03', label: 'SERVICES', path: '/services' },
-  { id: 'frameai', num: '04', label: 'FRAME.AI', path: '/frameai' },
-  { id: 'contact', num: '05', label: "LET'S TALK", path: '/contact' },
+  { id: 'f2bmake', num: '04', label: 'F2B.MAKE', path: '/f2b-make' },
+  { id: 'frameai', num: '05', label: 'FRAME.AI', path: '/frameai' },
+  { id: 'contact', num: '06', label: "LET'S TALK", path: '/contact' },
 ];
 
 function getRouteIndex(pathname: string): number {
   if (pathname === '/works' || pathname === '/portfolio') return 1;
   if (pathname.startsWith('/services')) return 2;
-  if (pathname === '/frameai') return 3;
-  if (pathname === '/contact') return 4;
+  if (pathname === '/f2b-make') return 3;
+  if (pathname === '/frameai') return 4;
+  if (pathname === '/contact') return 5;
   return 0;
 }
 
@@ -76,6 +78,10 @@ export default function BottomNav() {
     const detectTheme = () => {
       rafId = null;
       if (typeof window === 'undefined' || window.innerWidth >= 768) return;
+      if (location.pathname === '/f2b-make') {
+        setTheme('white');
+        return;
+      }
       const detected = detectThemeAtPoint(
         Math.round(window.innerWidth / 2),
         Math.max(80, window.innerHeight - 84),

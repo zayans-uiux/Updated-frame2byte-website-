@@ -837,22 +837,26 @@ export function calculateFrameScore(
   consistency = Math.max(45, Math.min(95, consistency));
   brandPresentation = Math.max(45, Math.min(95, brandPresentation));
 
-  const weighted =
-    profileIdentity * 0.22 +
-    contentStrategy * 0.22 +
-    reelPerformance * 0.18 +
-    engagement * 0.14 +
-    consistency * 0.12 +
-    brandPresentation * 0.12;
+  const toTen = (val: number) => Math.round((val / 10) * 10) / 10;
 
-  const overallScore = Math.round(weighted);
+  const profileIdentity10 = toTen(profileIdentity);
+  const contentStrategy10 = toTen(contentStrategy);
+  const reelPerformance10 = toTen(reelPerformance);
+  const brandPresentation10 = toTen(brandPresentation);
+
+  // Average the exact four displayed 10-point pointers
+  const overallScore10 =
+    Math.round(
+      ((profileIdentity10 + contentStrategy10 + reelPerformance10 + brandPresentation10) / 4) * 10
+    ) / 10;
+  const overallScore = Math.round(overallScore10 * 10);
 
   const scoreStatus =
-    overallScore >= 85
+    overallScore10 >= 8.5
       ? 'MARKET LEADER'
-      : overallScore >= 75
+      : overallScore10 >= 7.5
       ? 'STRONG BASELINE'
-      : overallScore >= 60
+      : overallScore10 >= 6.0
       ? 'NEEDS HOOK ARCHITECTURE'
       : 'CRITICAL BOTTLENECK';
 
@@ -864,6 +868,11 @@ export function calculateFrameScore(
     consistency,
     brandPresentation,
     overallScore,
+    profileIdentity10,
+    contentStrategy10,
+    reelPerformance10,
+    brandPresentation10,
+    overallScore10,
     scoreStatus,
   };
 }

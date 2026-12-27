@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Instagram, Linkedin, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -18,7 +17,7 @@ export default function Footer() {
             </p>
             <div className="flex gap-3">
               <a
-                href="https://instagram.com/frame2byte"
+                href="https://www.instagram.com/frame2bytestudio/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-neutral-900 border border-white/20 flex items-center justify-center text-white hover:bg-[#FF3B2F] hover:border-[#FF3B2F] transition-all"
@@ -53,6 +52,7 @@ export default function Footer() {
               <li><Link to="/" className="hover:text-[#FF3B2F] transition-colors">Home</Link></li>
               <li><Link to="/works" className="hover:text-[#FF3B2F] transition-colors">Work</Link></li>
               <li><Link to="/services" className="hover:text-[#FF3B2F] transition-colors">Services</Link></li>
+              <li><Link to="/f2b-make" className="hover:text-[#FF3B2F] transition-colors">F2B.Make</Link></li>
               <li><Link to="/frameai" className="hover:text-[#FF3B2F] transition-colors">Frame.AI</Link></li>
               <li><Link to="/contact" className="hover:text-[#FF3B2F] transition-colors">Let's Talk</Link></li>
             </ul>

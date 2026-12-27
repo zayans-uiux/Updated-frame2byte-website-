@@ -64,6 +64,15 @@
   .editorial-shadow-red {
     box-shadow: 5px 5px 0px #FF3131;
   }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
 @keyframes marquee {
