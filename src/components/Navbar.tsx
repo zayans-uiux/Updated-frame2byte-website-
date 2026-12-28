@@ -24,6 +24,24 @@ export default function Navbar() {
   const [pageTheme, setPageTheme] = useState<MobilePageTheme>(() =>
     getFallbackMobileTheme(location.pathname)
   );
+  const [hideMobileOnFrameResults, setHideMobileOnFrameResults] = useState(false);
+
+  useEffect(() => {
+    const handleResultsToggle = (event: Event) => {
+      const custom = event as CustomEvent<{ visible?: boolean }>;
+      setHideMobileOnFrameResults(Boolean(custom.detail?.visible));
+    };
+    window.addEventListener('frameai:mobile-results-visible', handleResultsToggle);
+    return () => {
+      window.removeEventListener('frameai:mobile-results-visible', handleResultsToggle);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/frameai')) {
+      setHideMobileOnFrameResults(false);
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -103,18 +121,22 @@ export default function Navbar() {
     ? 'bg-[#FF3131] border-b border-black/20 shadow-none'
     : 'bg-[#0B0B0B] border-b border-white/15 shadow-none';
 
+  const desktopPageTheme: MobilePageTheme = location.pathname.startsWith('/frameai')
+    ? 'orange'
+    : pageTheme;
+
   const desktopNavBarThemeClass =
-    pageTheme === 'white'
+    desktopPageTheme === 'white'
       ? 'md:bg-white md:border-b md:border-black/15 md:shadow-none'
-      : pageTheme === 'orange'
+      : desktopPageTheme === 'orange'
       ? 'md:bg-[#FF3131] md:border-b md:border-black/20 md:shadow-none'
       : 'md:bg-[#0B0B0B] md:border-b md:border-white/15 md:shadow-none';
 
   const getDesktopLinkClass = (isActive: boolean) => {
-    if (pageTheme === 'orange') {
+    if (desktopPageTheme === 'orange') {
       return isActive ? 'text-white' : 'text-[#0B0B0B] hover:text-white';
     }
-    if (pageTheme === 'white') {
+    if (desktopPageTheme === 'white') {
       return isActive ? 'text-[#FF3131]' : 'text-[#0B0B0B] hover:text-[#FF3131]';
     }
     return isActive ? 'text-[#FF3131]' : 'text-white/90 hover:text-[#FF3131]';
@@ -124,7 +146,11 @@ export default function Navbar() {
     <>
       <nav
         ref={navRef}
-        className={`fixed top-0 left-0 right-0 z-[60] transition-colors duration-300 py-2.5 sm:py-3 ${mobileNavBarThemeClass} ${desktopNavBarThemeClass}`}
+        className={`fixed top-0 left-0 right-0 z-[60] transition-colors duration-300 py-2.5 sm:py-3 ${mobileNavBarThemeClass} ${desktopNavBarThemeClass} ${
+          hideMobileOnFrameResults && location.pathname.startsWith('/frameai')
+            ? 'max-md:hidden'
+            : ''
+        }`}
       >
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group shrink-0">
@@ -167,7 +193,7 @@ export default function Navbar() {
             >
               <span
                 className={`px-2 py-0.5 rounded text-xs font-black transition-colors duration-300 ${
-                  pageTheme === 'orange'
+                  desktopPageTheme === 'orange'
                     ? 'bg-[#0B0B0B] text-white'
                     : 'bg-[#FF3131] text-white'
                 }`}
@@ -176,11 +202,11 @@ export default function Navbar() {
               </span>
               <span
                 className={`transition-colors duration-300 ${
-                  pageTheme === 'black' ? 'text-white' : 'text-[#0B0B0B]'
+                  desktopPageTheme === 'black' ? 'text-white' : 'text-[#0B0B0B]'
                 }`}
               >
                 FRAME
-                <span className={pageTheme === 'orange' ? 'text-white' : 'text-[#FF3131]'}>
+                <span className={desktopPageTheme === 'orange' ? 'text-white' : 'text-[#FF3131]'}>
                   2
                 </span>
                 BYTE
@@ -209,7 +235,7 @@ export default function Navbar() {
                   {isActive && (
                     <span
                       className={`absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full ${
-                        pageTheme === 'orange' ? 'bg-white' : 'bg-[#FF3131]'
+                        desktopPageTheme === 'orange' ? 'bg-white' : 'bg-[#FF3131]'
                       }`}
                     />
                   )}
@@ -220,9 +246,9 @@ export default function Navbar() {
             <Link
               to="/contact"
               className={`font-display px-3.5 py-1.5 rounded-lg text-[11px] lg:text-[11.5px] font-extrabold uppercase tracking-[-0.02em] inline-flex items-center gap-1 whitespace-nowrap transition-all duration-200 shrink-0 ${
-                pageTheme === 'orange'
+                desktopPageTheme === 'orange'
                   ? 'bg-[#0B0B0B] text-white hover:bg-white hover:text-[#0B0B0B] shadow-[2px_2px_0px_#FFF]'
-                  : pageTheme === 'white'
+                  : desktopPageTheme === 'white'
                   ? 'bg-[#FF3131] text-white hover:bg-[#0B0B0B] shadow-[2px_2px_0px_#0B0B0B]'
                   : 'bg-[#FF3131] text-white hover:bg-white hover:text-[#0B0B0B] shadow-[2px_2px_0px_#FFF]'
               }`}

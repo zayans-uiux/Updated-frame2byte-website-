@@ -74,6 +74,7 @@ export function createVerifiedDataObject(
       following?: string | null;
       postsCount?: string | null;
     };
+    profileMetadataRetrieved?: boolean;
   }
 ): VerifiedInstagramData {
   const { cleanUsername, brandName } = parseInstagramInput(requestedInput);
@@ -101,6 +102,7 @@ export function createVerifiedDataObject(
       following: partialData?.metrics?.following || null,
       postsCount: partialData?.metrics?.postsCount || null,
     },
+    profileMetadataRetrieved: partialData?.profileMetadataRetrieved,
   };
 }
 
@@ -1019,6 +1021,7 @@ export function generateStructuredDiagnostic(
     postsCount: verifiedData.metrics?.postsCount || null,
     bio: verifiedData.bio || null,
     externalUrl: verifiedData.website || null,
+    profileMetadataRetrieved: Boolean(verifiedData.profileMetadataRetrieved),
     businessCategory,
     accountType,
     primaryOffering,

@@ -123,3 +123,113 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #FF3131;
 }
+
+@keyframes frameAiDotPulse {
+  0%, 100% {
+    color: #FF3131;
+    text-shadow:
+      0 0 6px rgba(255, 65, 36, 0.9),
+      0 0 16px rgba(255, 49, 49, 0.72),
+      0 0 32px rgba(255, 92, 30, 0.48),
+      0 0 54px rgba(255, 80, 0, 0.25);
+  }
+  50% {
+    color: #FF6B2B;
+    text-shadow:
+      0 0 10px rgba(255, 130, 70, 1),
+      0 0 24px rgba(255, 69, 32, 0.95),
+      0 0 48px rgba(255, 49, 49, 0.72),
+      0 0 78px rgba(255, 96, 16, 0.48);
+  }
+}
+
+.frame-ai-dot-glow {
+  color: #FF4A26;
+  animation: frameAiDotPulse 2.6s ease-in-out infinite;
+  will-change: text-shadow, color;
+}
+
+@keyframes instagramTextureShift {
+  0% {
+    background-position: 0% 50%, 0 0;
+  }
+  50% {
+    background-position: 100% 50%, 18px 18px;
+  }
+  100% {
+    background-position: 0% 50%, 0 0;
+  }
+}
+
+@keyframes instagramHaloPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(255, 49, 49, 0.55)) drop-shadow(0 0 24px rgba(255, 92, 30, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(255, 102, 38, 0.85)) drop-shadow(0 0 34px rgba(255, 49, 49, 0.48));
+  }
+}
+
+.instagram-glow-texture {
+  display: inline-block;
+  color: transparent;
+  background-image:
+    radial-gradient(rgba(255, 224, 198, 0.42) 0.9px, transparent 0.9px),
+    linear-gradient(115deg, #FF3131 0%, #FF6B2B 28%, #FFD2B8 48%, #FF4500 68%, #FF3131 100%);
+  background-size: 6px 6px, 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: instagramTextureShift 5.5s ease-in-out infinite, instagramHaloPulse 3s ease-in-out infinite;
+  will-change: background-position, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-ai-dot-glow,
+  .instagram-glow-texture {
+    animation: none;
+  }
+  .frame-ai-dot-glow {
+    text-shadow:
+      0 0 10px rgba(255, 69, 32, 0.9),
+      0 0 24px rgba(255, 49, 49, 0.65);
+  }
+  .instagram-glow-texture {
+    filter: drop-shadow(0 0 12px rgba(255, 69, 32, 0.65));
+  }
+}
+
+.chart-hatched-bar {
+  background-color: #F3F4F6;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #D1D5DB 0px,
+    #D1D5DB 2.2px,
+    transparent 2.2px,
+    transparent 6.5px
+  );
+}
+
+.bento-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(11, 11, 11, 0.18) transparent;
+}
+
+.bento-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.bento-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bento-scroll::-webkit-scrollbar-thumb {
+  background: rgba(11, 11, 11, 0.18);
+  border-radius: 9999px;
+}
+
+.bento-scroll::-webkit-scrollbar-thumb:hover {
+  background: #FF3131;
+}
+
+

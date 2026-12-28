@@ -31,7 +31,9 @@ import {
   CapturePackagePayload,
   CapturedPackageItem,
   CapturePackageResult,
+  ClientDetails,
   buildWhatsAppSummaryText,
+  downloadPackageImage,
   generateMobilePackageQuotationImage,
   generatePackageQuotationImage,
 } from '../utils/capturePackageImage';
@@ -89,16 +91,53 @@ export default function F2bMakePage() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-  // Capture Package state
+  // Capture Package & temporary Client Details state (never persisted to storage/DB)
   const [isCapturing, setIsCapturing] = useState(false);
   const [captureResult, setCaptureResult] = useState<CapturePackageResult | null>(null);
   const [capturePayload, setCapturePayload] = useState<CapturePackagePayload | null>(null);
   const [captureVariant, setCaptureVariant] = useState<'desktop' | 'mobile'>('desktop');
+  const [pendingCaptureVariant, setPendingCaptureVariant] = useState<'desktop' | 'mobile'>('desktop');
+  const [showClientDetailsModal, setShowClientDetailsModal] = useState(false);
+  const [clientDetails, setClientDetails] = useState<ClientDetails>({
+    name: '',
+    instagramUsername: '',
+    email: '',
+    whatsappNumber: '',
+  });
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [downloadToast, setDownloadToast] = useState<string | null>(null);
+  const [showManualSaveView, setShowManualSaveView] = useState(false);
+  const [previewObjectUrl, setPreviewObjectUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (captureResult || showResetConfirm || isMobileDrawerOpen) {
+    if (captureResult?.blob) {
+      const url = URL.createObjectURL(captureResult.blob);
+      setPreviewObjectUrl(url);
+      return () => {
+        URL.revokeObjectURL(url);
+      };
+    }
+    setPreviewObjectUrl(null);
+    return undefined;
+  }, [captureResult]);
+
+  useEffect(() => {
+    if (!downloadToast) return undefined;
+    const timer = window.setTimeout(() => {
+      setDownloadToast(null);
+    }, 3600);
+    return () => window.clearTimeout(timer);
+  }, [downloadToast]);
+
+  useEffect(() => {
+    if (
+      captureResult ||
+      showResetConfirm ||
+      isMobileDrawerOpen ||
+      showClientDetailsModal ||
+      showManualSaveView
+    ) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
@@ -106,7 +145,13 @@ export default function F2bMakePage() {
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [captureResult, showResetConfirm, isMobileDrawerOpen]);
+  }, [
+    captureResult,
+    showResetConfirm,
+    isMobileDrawerOpen,
+    showClientDetailsModal,
+    showManualSaveView,
+  ]);
 
   const activeCategoryInfo = useMemo(
     () => MAKE_CATEGORIES.find((c) => c.id === activeCategory) ?? null,
@@ -220,17 +265,36 @@ export default function F2bMakePage() {
 
   const handleConfirmReset = () => {
     setQuantities({});
+    setClientDetails({
+      name: '',
+      instagramUsername: '',
+      email: '',
+      whatsappNumber: '',
+    });
     setShowResetConfirm(false);
+    setShowClientDetailsModal(false);
+    setShowManualSaveView(false);
     setIsMobileDrawerOpen(false);
     setCaptureResult(null);
     setCapturePayload(null);
     setCaptureError(null);
     setShareFeedback(null);
+    setDownloadToast(null);
   };
 
-  const handleCapturePackage = async (variant: 'desktop' | 'mobile' = 'desktop') => {
+  const openClientDetailsModal = (variant: 'desktop' | 'mobile' = 'desktop') => {
+    if (selectedItems.length === 0 || isCapturing) return;
+    setCaptureError(null);
+    setShareFeedback(null);
+    setPendingCaptureVariant(variant);
+    setShowClientDetailsModal(true);
+  };
+
+  const handleGeneratePackage = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (selectedItems.length === 0 || isCapturing) return;
 
+    const variant = pendingCaptureVariant;
     setIsCapturing(true);
     setCaptureError(null);
     setShareFeedback(null);
@@ -248,6 +312,12 @@ export default function F2bMakePage() {
         month: 'short',
         year: 'numeric',
       }),
+      clientDetails: {
+        name: clientDetails.name?.trim() || '',
+        instagramUsername: clientDetails.instagramUsername?.trim() || '',
+        email: clientDetails.email?.trim() || '',
+        whatsappNumber: clientDetails.whatsappNumber?.trim() || '',
+      },
     };
 
     try {
@@ -258,6 +328,7 @@ export default function F2bMakePage() {
       setCaptureVariant(variant);
       setCapturePayload(payload);
       setCaptureResult(result);
+      setShowClientDetailsModal(false);
     } catch {
       setCaptureError('Could not generate quotation image. Please try again.');
     } finally {
@@ -265,25 +336,38 @@ export default function F2bMakePage() {
     }
   };
 
-  const handleDownloadImage = () => {
+  const handleDownloadImage = async () => {
     if (!captureResult) return;
-    const link = document.createElement('a');
-    link.href = captureResult.dataUrl;
-    link.download = captureResult.filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    setShareFeedback(null);
+    const outcome = await downloadPackageImage(captureResult);
+
+    if (outcome.status === 'downloaded' || outcome.status === 'shared') {
+      setDownloadToast('Your package image has been downloaded successfully!');
+      return;
+    }
+
+    if (outcome.status === 'cancelled') {
+      return;
+    }
+
+    // Fallback when direct download isn't supported in the current browser
+    setShareFeedback(outcome.message);
+    setShowManualSaveView(true);
   };
 
   const handleShareWhatsApp = async () => {
     if (!captureResult || !capturePayload) return;
     const summaryText = buildWhatsAppSummaryText(capturePayload);
-    const file = new File([captureResult.blob], captureResult.filename, {
-      type: 'image/png',
-    });
+    const file =
+      typeof File === 'function'
+        ? new File([captureResult.blob], captureResult.filename, {
+            type: 'image/png',
+          })
+        : null;
 
     // Prefer native Web Share API with image file when supported
     if (
+      file &&
       typeof navigator !== 'undefined' &&
       typeof navigator.share === 'function' &&
       typeof navigator.canShare === 'function' &&
@@ -304,11 +388,17 @@ export default function F2bMakePage() {
       }
     }
 
-    // Fallback: Download image + open WhatsApp text summary
-    handleDownloadImage();
-    setShareFeedback(
-      'Image downloaded. Direct image sharing is not supported in this browser — attach the downloaded PNG in WhatsApp.'
-    );
+    // Fallback: Download image using mobile-safe Blob URL + open WhatsApp text summary
+    const dlOutcome = await downloadPackageImage(captureResult);
+    if (dlOutcome.status === 'downloaded' || dlOutcome.status === 'shared') {
+      setDownloadToast('Your package image has been downloaded successfully!');
+      setShareFeedback(
+        'Direct image sharing is not supported in this browser — attach the downloaded PNG in WhatsApp.'
+      );
+    } else if (dlOutcome.status === 'fallback') {
+      setShareFeedback(dlOutcome.message);
+    }
+
     const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
     const anchor = document.createElement('a');
     anchor.href = waUrl;
@@ -358,7 +448,7 @@ export default function F2bMakePage() {
         onUpdateQuantity={updateQuantity}
         onRemoveService={removeService}
         onRequestReset={() => setShowResetConfirm(true)}
-        onCapturePackage={() => handleCapturePackage('mobile')}
+        onCapturePackage={() => openClientDetailsModal('mobile')}
         isCapturing={isCapturing}
         captureError={captureError}
         isDrawerOpen={isMobileDrawerOpen}
@@ -860,7 +950,7 @@ export default function F2bMakePage() {
               <button
                 type="button"
                 disabled={selectedItems.length === 0 || isCapturing}
-                onClick={() => handleCapturePackage('desktop')}
+                onClick={() => openClientDetailsModal('desktop')}
                 className="w-full py-3 px-4 rounded-xl bg-[#FF3131] hover:bg-white hover:text-[#0B0B0B] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-[#FF3131] disabled:hover:text-white text-white font-display font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Camera size={14} className="stroke-[2.5]" />
@@ -916,6 +1006,166 @@ export default function F2bMakePage() {
         )}
       </AnimatePresence>
 
+      {/* ================= CLIENT DETAILS MODAL (All Fields Optional, Temporary State) ================= */}
+      <AnimatePresence>
+        {showClientDetailsModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => {
+              if (!isCapturing) setShowClientDetailsModal(false);
+            }}
+            className="fixed inset-0 z-[114] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.form
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.18 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleGeneratePackage}
+              className="w-full max-w-md bg-white text-[#0B0B0B] rounded-2xl border border-black/15 shadow-2xl overflow-hidden"
+            >
+              <div className="px-5 py-4 bg-[#0B0B0B] text-white flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-display font-black uppercase tracking-tight">
+                    CLIENT DETAILS
+                  </h3>
+                  <p className="text-[11px] font-medium text-white/60 mt-0.5">
+                    Optional — empty fields are omitted from your package image.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!isCapturing) setShowClientDetailsModal(false);
+                  }}
+                  aria-label="Close client details"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#FF3131] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-3.5">
+                <div>
+                  <label
+                    htmlFor="f2b-client-name"
+                    className="block text-[10.5px] font-mono font-bold uppercase tracking-wider text-black/65 mb-1.5"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="f2b-client-name"
+                    type="text"
+                    value={clientDetails.name ?? ''}
+                    onChange={(e) =>
+                      setClientDetails((prev) => ({ ...prev, name: e.target.value }))
+                    }
+                    placeholder="e.g. Aarav Mehta"
+                    autoComplete="name"
+                    className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-black/15 text-sm font-medium text-[#0B0B0B] placeholder:text-black/35 focus:outline-none focus:bg-white focus:border-[#FF3131] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="f2b-client-instagram"
+                    className="block text-[10.5px] font-mono font-bold uppercase tracking-wider text-black/65 mb-1.5"
+                  >
+                    Instagram Username
+                  </label>
+                  <input
+                    id="f2b-client-instagram"
+                    type="text"
+                    value={clientDetails.instagramUsername ?? ''}
+                    onChange={(e) =>
+                      setClientDetails((prev) => ({
+                        ...prev,
+                        instagramUsername: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. @yourbrand"
+                    autoComplete="off"
+                    className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-black/15 text-sm font-medium text-[#0B0B0B] placeholder:text-black/35 focus:outline-none focus:bg-white focus:border-[#FF3131] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="f2b-client-email"
+                    className="block text-[10.5px] font-mono font-bold uppercase tracking-wider text-black/65 mb-1.5"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="f2b-client-email"
+                    type="email"
+                    value={clientDetails.email ?? ''}
+                    onChange={(e) =>
+                      setClientDetails((prev) => ({ ...prev, email: e.target.value }))
+                    }
+                    placeholder="e.g. hello@yourbrand.com"
+                    autoComplete="email"
+                    className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-black/15 text-sm font-medium text-[#0B0B0B] placeholder:text-black/35 focus:outline-none focus:bg-white focus:border-[#FF3131] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="f2b-client-whatsapp"
+                    className="block text-[10.5px] font-mono font-bold uppercase tracking-wider text-black/65 mb-1.5"
+                  >
+                    WhatsApp Number
+                  </label>
+                  <input
+                    id="f2b-client-whatsapp"
+                    type="tel"
+                    value={clientDetails.whatsappNumber ?? ''}
+                    onChange={(e) =>
+                      setClientDetails((prev) => ({
+                        ...prev,
+                        whatsappNumber: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. +91 98765 43210"
+                    autoComplete="tel"
+                    className="w-full h-11 px-3.5 rounded-xl bg-neutral-50 border border-black/15 text-sm font-medium text-[#0B0B0B] placeholder:text-black/35 focus:outline-none focus:bg-white focus:border-[#FF3131] transition-colors"
+                  />
+                </div>
+
+                {captureError && (
+                  <div className="p-2.5 rounded-xl bg-[#FF3131]/10 border border-[#FF3131]/30 text-[11px] font-semibold text-[#0B0B0B] flex items-center gap-2">
+                    <AlertCircle size={14} className="text-[#FF3131] shrink-0" />
+                    <span>{captureError}</span>
+                  </div>
+                )}
+
+                <div className="pt-2 flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    disabled={isCapturing}
+                    onClick={() => setShowClientDetailsModal(false)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-black/70 hover:bg-neutral-100 disabled:opacity-40 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isCapturing}
+                    className="px-5 py-2.5 rounded-xl bg-[#FF3131] hover:bg-[#0B0B0B] disabled:opacity-50 text-white font-display font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Camera size={14} className="stroke-[2.5]" />
+                    <span>{isCapturing ? 'Generating...' : 'Generate Package'}</span>
+                  </button>
+                </div>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ================= CAPTURE PACKAGE PREVIEW MODAL ================= */}
       <AnimatePresence>
         {captureResult && capturePayload && (
@@ -923,7 +1173,10 @@ export default function F2bMakePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setCaptureResult(null)}
+            onClick={() => {
+              setShowManualSaveView(false);
+              setCaptureResult(null);
+            }}
             className="fixed inset-0 z-[115] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           >
             <motion.div
@@ -935,20 +1188,37 @@ export default function F2bMakePage() {
               className="w-full max-w-2xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-black/15"
             >
               {/* Modal Header */}
-              <div className="px-5 py-3.5 bg-[#0B0B0B] text-white flex items-center justify-between shrink-0">
-                <div>
+              <div className="px-5 py-3.5 bg-[#0B0B0B] text-white flex items-center justify-between shrink-0 gap-3">
+                <div className="min-w-0">
                   <h3 className="text-sm font-display font-black uppercase tracking-tight">
                     Package Quotation Ready
                   </h3>
-                  <p className="text-[10.5px] font-mono text-white/55">
-                    {capturePayload.referenceCode} · {capturePayload.generatedDate}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-mono text-white/55">
+                    <span>
+                      {capturePayload.referenceCode} · {capturePayload.generatedDate}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPendingCaptureVariant(captureVariant);
+                        setShowManualSaveView(false);
+                        setCaptureResult(null);
+                        setShowClientDetailsModal(true);
+                      }}
+                      className="text-[#FF3131] hover:underline font-bold cursor-pointer"
+                    >
+                      Edit details
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setCaptureResult(null)}
+                  onClick={() => {
+                    setShowManualSaveView(false);
+                    setCaptureResult(null);
+                  }}
                   aria-label="Close preview"
-                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#FF3131] text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#FF3131] text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X size={15} />
                 </button>
@@ -957,7 +1227,7 @@ export default function F2bMakePage() {
               {/* Generated Quotation Image Preview */}
               <div className="flex-1 overflow-y-auto bg-neutral-100 p-4 sm:p-6 flex items-start justify-center">
                 <img
-                  src={captureResult.dataUrl}
+                  src={previewObjectUrl || captureResult.dataUrl}
                   alt={`Frame2Byte package quotation ${capturePayload.referenceCode}`}
                   className={`w-full h-auto rounded-xl shadow-lg border border-black/10 ${
                     captureVariant === 'mobile' ? 'max-w-[320px] sm:max-w-[360px]' : 'max-w-[540px]'
@@ -995,7 +1265,10 @@ export default function F2bMakePage() {
 
                   <button
                     type="button"
-                    onClick={() => setCaptureResult(null)}
+                    onClick={() => {
+                      setShowManualSaveView(false);
+                      setCaptureResult(null);
+                    }}
                     className="py-3 sm:py-2.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-[#0B0B0B] font-display font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Pencil size={13} />
@@ -1004,6 +1277,65 @@ export default function F2bMakePage() {
                 </div>
               </div>
             </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================= MANUAL SAVE FALLBACK VIEW (When Direct Download Is Unsupported) ================= */}
+      <AnimatePresence>
+        {showManualSaveView && captureResult && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowManualSaveView(false)}
+            className="fixed inset-0 z-[130] bg-black/92 backdrop-blur-sm flex flex-col p-4"
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 text-white shrink-0">
+              <p className="text-xs font-semibold text-white/85">
+                Press and hold the image below to save it to your device.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowManualSaveView(false)}
+                aria-label="Close save view"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-[#FF3131] text-white flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex-1 overflow-y-auto flex items-start justify-center"
+            >
+              <img
+                src={previewObjectUrl || captureResult.dataUrl}
+                alt="Press and hold to save Frame2Byte package image"
+                className="max-w-full h-auto rounded-xl shadow-2xl"
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================= DOWNLOAD CONFIRMATION TOAST ================= */}
+      <AnimatePresence>
+        {downloadToast && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[140] w-[calc(100%-2rem)] max-w-md px-4 py-3 rounded-xl bg-[#0B0B0B] text-white border border-[#FF3131]/60 shadow-[0_12px_32px_rgba(0,0,0,0.35)] flex items-center gap-2.5"
+          >
+            <span className="w-6 h-6 rounded-full bg-[#FF3131] text-white flex items-center justify-center shrink-0">
+              <Check size={13} className="stroke-[3]" />
+            </span>
+            <span className="text-xs font-semibold leading-snug">
+              {downloadToast}
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

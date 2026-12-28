@@ -5,13 +5,8 @@ import crypto from 'crypto';
 import multer from 'multer';
 import Database from 'better-sqlite3';
 import dotenv from 'dotenv';
-import { GoogleGenAI } from '@google/genai';
-import {
-  generateStructuredDiagnostic,
-  parseInstagramInput,
-  verifyAccountConsistency,
-} from './src/utils/instagramDiagnosticEngine';
-import { VerifiedInstagramData } from './src/types/instagramAudit';
+import { runFrameAiPipeline } from './server/frameAi/orchestrator';
+import { checkAuditRateLimit } from './server/frameAi/cache';
 import {
   SERVICES_CATALOG,
   Currency,
@@ -52,332 +47,102 @@ async function startServer() {
     res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
+  // Standard JSON endpoint (unchanged contract for desktop/tablet)
   app.post('/api/instagram-audit', async (req, res) => {
+    const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
+    const limit = checkAuditRateLimit(clientKey);
+    if (!limit.allowed) {
+      res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+      return res.status(429).json({
+        error: 'Too many requests',
+        detail: `Please wait ${limit.retryAfterSeconds} seconds before running another Instagram audit.`,
+      });
+    }
+
     try {
-      const { username } = req.body;
-      if (!username || typeof username !== 'string' || !username.trim()) {
-        return res.status(400).json({ error: 'Instagram username or URL is required.' });
-      }
-
-      const { cleanUsername, handle, brandName, profileUrl } = parseInstagramInput(username);
-      if (!cleanUsername || cleanUsername.length < 1 || cleanUsername.length > 30) {
-        return res.status(400).json({ error: 'Please enter a valid Instagram handle.' });
-      }
-
-      // 1. Check Instagram public status
-      let isExplicitlyNotFound = false;
-      let liveProfileData: {
-        bio?: string | null;
-        fullName?: string;
-        externalUrl?: string | null;
-        followersCount?: string | null;
-        followingCount?: string | null;
-        postsCount?: string | null;
-      } = {
-        fullName: brandName,
-      };
-
-      const decodeHtmlEntities = (value: string) =>
-        value
-          .replace(/&amp;/g, '&')
-          .replace(/&quot;/g, '"')
-          .replace(/&#x27;|&#39;/g, "'")
-          .replace(/&lt;/g, '<')
-          .replace(/&gt;/g, '>');
-
-      const extractMetaContent = (html: string, key: string): string | null => {
-        const patternA = new RegExp(
-          `<meta[^>]+(?:name|property)=["']${key}["'][^>]+content=["']([^"']+)["']`,
-          'i'
-        );
-        const patternB = new RegExp(
-          `<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']${key}["']`,
-          'i'
-        );
-        const match = html.match(patternA) || html.match(patternB);
-        return match && match[1] ? decodeHtmlEntities(match[1].trim()) : null;
-      };
-
-      const formatCompactCount = (raw: string | number | null | undefined): string | null => {
-        if (raw === null || raw === undefined) return null;
-        if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) {
-          if (raw >= 1_000_000) return `${(raw / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-          if (raw >= 10_000) return `${(raw / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-          return raw.toLocaleString('en-US');
-        }
-        const s = String(raw).trim();
-        if (!s || /^null|none|n\/a|unknown|public|active$/i.test(s)) return null;
-        return /^[\d.,]+[KkMmBb]?$/.test(s) ? s : null;
-      };
-
-      const parseStatsFromDescription = (desc: string | null) => {
-        if (!desc) return;
-        const statsMatch = desc.match(
-          /([\d.,]+[KkMmBb]?)\s+Followers?,?\s+([\d.,]+[KkMmBb]?)\s+Following,?\s+([\d.,]+[KkMmBb]?)\s+Posts?/i
-        );
-        if (statsMatch) {
-          liveProfileData.followersCount = liveProfileData.followersCount || formatCompactCount(statsMatch[1]);
-          liveProfileData.followingCount = liveProfileData.followingCount || formatCompactCount(statsMatch[2]);
-          liveProfileData.postsCount = liveProfileData.postsCount || formatCompactCount(statsMatch[3]);
-        }
-      };
-
-      // 1a. Try Instagram public profile JSON endpoint (often works on live cloud IPs)
-      try {
-        const apiRes = await fetch(
-          `https://www.instagram.com/api/v1/users/web_profile_info/?username=${encodeURIComponent(cleanUsername)}`,
-          {
-            headers: {
-              'User-Agent':
-                'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
-              'X-IG-App-ID': '936619743392459',
-              Accept: 'application/json',
-              'Accept-Language': 'en-US,en;q=0.9',
-            },
-            signal: AbortSignal.timeout(2200),
-          }
-        );
-
-        if (apiRes.status === 404) {
-          isExplicitlyNotFound = true;
-        } else if (apiRes.ok) {
-          const json: any = await apiRes.json();
-          const user = json?.data?.user;
-          if (user && typeof user === 'object') {
-            if (user.full_name) liveProfileData.fullName = String(user.full_name).trim();
-            if (user.biography) liveProfileData.bio = String(user.biography).trim();
-            const bioLink =
-              (typeof user.external_url === 'string' && user.external_url.trim()) ||
-              (Array.isArray(user.bio_links) && user.bio_links.find((l: any) => l?.url)?.url) ||
-              null;
-            if (bioLink) liveProfileData.externalUrl = String(bioLink).trim();
-            if (typeof user.edge_followed_by?.count === 'number') {
-              liveProfileData.followersCount = formatCompactCount(user.edge_followed_by.count);
-            }
-            if (typeof user.edge_follow?.count === 'number') {
-              liveProfileData.followingCount = formatCompactCount(user.edge_follow.count);
-            }
-            if (typeof user.edge_owner_to_timeline_media?.count === 'number') {
-              liveProfileData.postsCount = formatCompactCount(user.edge_owner_to_timeline_media.count);
-            }
-          }
-        }
-      } catch {
-        // Optional endpoint - fall through to HTML parsing
-      }
-
-      // 1b. Check Instagram public HTML page (meta tags + embedded JSON)
-      if (
-        !isExplicitlyNotFound &&
-        (!liveProfileData.followersCount || !liveProfileData.postsCount || !liveProfileData.externalUrl)
-      ) {
-        try {
-          const fetchRes = await fetch(`https://www.instagram.com/${encodeURIComponent(cleanUsername)}/`, {
-            headers: {
-              'User-Agent':
-                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-              Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-              'Accept-Language': 'en-US,en;q=0.9',
-            },
-            redirect: 'follow',
-            signal: AbortSignal.timeout(2800),
-          });
-
-          if (fetchRes.status === 404) {
-            isExplicitlyNotFound = true;
-          } else if (fetchRes.ok) {
-            const html = await fetchRes.text();
-            parseStatsFromDescription(extractMetaContent(html, 'description'));
-            parseStatsFromDescription(extractMetaContent(html, 'og:description'));
-
-            const ogTitle = extractMetaContent(html, 'og:title');
-            if (ogTitle && !/^login\b/i.test(ogTitle)) {
-              const nameMatch = ogTitle.match(/^(.+?)\s*\(@/);
-              if (nameMatch && nameMatch[1]) {
-                liveProfileData.fullName = nameMatch[1].trim();
-              }
-            }
-
-            // Fallback embedded JSON counters if present in page payload
-            if (!liveProfileData.followersCount) {
-              const followersJson = html.match(/"edge_followed_by":\{"count":(\d+)\}/) || html.match(/"follower_count":(\d+)/);
-              if (followersJson) liveProfileData.followersCount = formatCompactCount(Number(followersJson[1]));
-            }
-            if (!liveProfileData.followingCount) {
-              const followingJson = html.match(/"edge_follow":\{"count":(\d+)\}/) || html.match(/"following_count":(\d+)/);
-              if (followingJson) liveProfileData.followingCount = formatCompactCount(Number(followingJson[1]));
-            }
-            if (!liveProfileData.postsCount) {
-              const postsJson = html.match(/"edge_owner_to_timeline_media":\{"count":(\d+)\}/) || html.match(/"media_count":(\d+)/);
-              if (postsJson) liveProfileData.postsCount = formatCompactCount(Number(postsJson[1]));
-            }
-            if (!liveProfileData.externalUrl) {
-              const extJson = html.match(/"external_url":"(https?:\\\/\\\/[^"]+)"/);
-              if (extJson && extJson[1]) {
-                liveProfileData.externalUrl = extJson[1].replace(/\\\//g, '/').trim();
-              }
-            }
-          }
-        } catch {
-          // Public Instagram request timeout / block handled gracefully
-        }
-      }
-
-      if (isExplicitlyNotFound) {
-        return res.status(404).json({
-          error: 'Unable to reliably verify this Instagram account. The account does not exist or is private.',
+      const outcome = await runFrameAiPipeline(req.body?.username);
+      if (!outcome.ok) {
+        return res.status(outcome.status || 400).json({
+          error: outcome.error,
+          detail: outcome.detail,
+          failedStage: outcome.failedStage,
+          completedStages: outcome.completedStages,
         });
       }
-
-      // 2. Discover brand domain if live (e.g. sakazaworld.com)
-      let brandSiteText = '';
-      try {
-        const siteRes = await fetch(`https://${cleanUsername}.com`, {
-          headers: {
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-          },
-          redirect: 'follow',
-          signal: AbortSignal.timeout(2200),
-        });
-
-        if (siteRes.ok) {
-          liveProfileData.externalUrl = liveProfileData.externalUrl || `https://${cleanUsername}.com`;
-          const siteHtml = await siteRes.text();
-          const titleMatch = siteHtml.match(/<title>([^<]+)<\/title>/i);
-          const descMatch = siteHtml.match(/<meta\s+name="description"\s+content="([^"]+)"/i);
-
-          if (titleMatch && titleMatch[1]) {
-            brandSiteText += ` Title: ${titleMatch[1].trim()}`;
-            const cleanTitle = titleMatch[1].split(/[|-]/)[0].trim();
-            if (cleanTitle && cleanTitle.length > 1) {
-              liveProfileData.fullName = cleanTitle;
-            }
-          }
-          if (descMatch && descMatch[1]) {
-            brandSiteText += ` Description: ${descMatch[1].trim()}`;
-            if (!liveProfileData.bio) {
-              liveProfileData.bio = descMatch[1].trim();
-            }
-          }
-        }
-      } catch {
-        // Brand domain lookup optional
-      }
-
-      // 3. Grounded verification via Gemini Interactions API (Google Search) when key has quota
-      const geminiApiKey = process.env.GEMINI_API_KEY;
-      if (
-        geminiApiKey &&
-        geminiApiKey.trim() !== '' &&
-        (!liveProfileData.followersCount || !liveProfileData.postsCount || !liveProfileData.externalUrl)
-      ) {
-        try {
-          const ai = new GoogleGenAI({
-            apiKey: geminiApiKey,
-            httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-          });
-
-          const aiPrompt = `Look up the public Instagram profile https://www.instagram.com/${cleanUsername}/ using Google Search.
-Brand cues: ${brandSiteText || liveProfileData.fullName || brandName}.
-Instructions:
-- Return facts ONLY explicitly shown in search results for @${cleanUsername}.
-- NEVER guess, estimate, or invent follower counts, post counts, bios, or URLs. Use null if not explicitly verified.
-- Output strictly a JSON object with keys:
-{
-  "verifiedUsername": "@${cleanUsername}",
-  "accountName": string | null,
-  "followers": string | null,
-  "following": string | null,
-  "postsCount": string | null,
-  "bio": string | null,
-  "website": string | null
-}`;
-
-          const aiPromise = ai.interactions.create({
-            model: 'gemini-helium',
-            input: aiPrompt,
-            tools: [{ type: 'google_search' }],
-            store: false,
-          });
-
-          const timeoutPromise = new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('AI timeout')), 4500)
-          );
-
-          const aiResult = await Promise.race([aiPromise, timeoutPromise]);
-          const rawText = aiResult?.output_text?.trim() || '';
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-
-          if (jsonMatch) {
-            try {
-              const parsed = JSON.parse(jsonMatch[0]);
-              if (
-                parsed.verifiedUsername &&
-                verifyAccountConsistency(cleanUsername, parsed.verifiedUsername)
-              ) {
-                if (parsed.accountName && typeof parsed.accountName === 'string' && parsed.accountName !== cleanUsername) {
-                  liveProfileData.fullName = parsed.accountName.trim();
-                }
-                if (parsed.bio && typeof parsed.bio === 'string' && !liveProfileData.bio) {
-                  liveProfileData.bio = parsed.bio.trim();
-                }
-                if (
-                  parsed.website &&
-                  typeof parsed.website === 'string' &&
-                  /^https?:\/\//i.test(parsed.website.trim()) &&
-                  !liveProfileData.externalUrl
-                ) {
-                  liveProfileData.externalUrl = parsed.website.trim();
-                }
-                if (!liveProfileData.followersCount) {
-                  liveProfileData.followersCount = formatCompactCount(parsed.followers);
-                }
-                if (!liveProfileData.followingCount) {
-                  liveProfileData.followingCount = formatCompactCount(parsed.following);
-                }
-                if (!liveProfileData.postsCount) {
-                  liveProfileData.postsCount = formatCompactCount(parsed.postsCount);
-                }
-              }
-            } catch {
-              // JSON parse failure ignored
-            }
-          }
-        } catch {
-          // Gemini timeout or quota exhaustion handled safely
-        }
-      }
-
-      // 4. Build verified structured data object
-      const verifiedData: Partial<VerifiedInstagramData> = {
-        requestedUsername: handle,
-        verifiedUsername: handle,
-        accountName: liveProfileData.fullName || brandName,
-        bio: liveProfileData.bio || null,
-        website: liveProfileData.externalUrl || null,
-        metrics: {
-          followers: liveProfileData.followersCount || null,
-          following: liveProfileData.followingCount || null,
-          postsCount: liveProfileData.postsCount || null,
-        },
-      };
-
-      // 5. Hard account consistency check
-      if (!verifyAccountConsistency(cleanUsername, verifiedData.verifiedUsername || '')) {
-        return res.status(400).json({
-          error: 'Unable to reliably verify this Instagram account. Please try again.',
-        });
-      }
-
-      // 6. Generate report strictly from verified facts
-      const report = generateStructuredDiagnostic(username, verifiedData);
-      return res.status(200).json(report);
+      return res.status(200).json(outcome.report);
     } catch (error) {
       console.error('Diagnostic error:', error instanceof Error ? error.message : String(error));
       return res.status(400).json({
-        error: 'Unable to reliably verify this Instagram account. Please try again.',
+        error: 'Instagram profile not found',
+        detail:
+          'Check the username for spelling mistakes or make sure the account exists and is publicly accessible.',
       });
+    }
+  });
+
+  // Real Server-Sent Events endpoint driving the 5-indicator mobile analysis loader
+  app.post('/api/instagram-audit-stream', async (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    const sendEvent = (payload: Record<string, unknown>) => {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      }
+    };
+
+    const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
+    const limit = checkAuditRateLimit(clientKey);
+    if (!limit.allowed) {
+      sendEvent({
+        type: 'error',
+        error: 'Too many requests',
+        detail: `Please wait ${limit.retryAfterSeconds} seconds before running another Instagram audit.`,
+        failedStage: 1,
+        completedStages: [],
+      });
+      if (!res.writableEnded) res.end();
+      return;
+    }
+
+    try {
+      const outcome = await runFrameAiPipeline(
+        req.body?.username,
+        (stage, status, label) => {
+          sendEvent({ type: 'stage', stage, status, label });
+        }
+      );
+
+      if (!outcome.ok) {
+        sendEvent({
+          type: 'error',
+          error: outcome.error,
+          detail: outcome.detail,
+          failedStage: outcome.failedStage,
+          completedStages: outcome.completedStages,
+        });
+      } else {
+        sendEvent({
+          type: 'result',
+          report: outcome.report,
+        });
+      }
+    } catch {
+      sendEvent({
+        type: 'error',
+        error: 'Instagram profile not found',
+        detail:
+          'Check the username for spelling mistakes or make sure the account exists and is publicly accessible.',
+        failedStage: 1,
+        completedStages: [],
+      });
+    } finally {
+      if (!res.writableEnded) {
+        res.end();
+      }
     }
   });
 
